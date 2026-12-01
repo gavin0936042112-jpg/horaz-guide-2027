@@ -35,6 +35,21 @@
         section {
             scroll-margin-top: 100px;
         }
+        /* 全面禁止文字反白選取與長按複製 */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        /* 允許輸入框與表單正常輸入與選取 */
+        input, textarea, select {
+            -webkit-user-select: auto !important;
+            -moz-user-select: auto !important;
+            -ms-user-select: auto !important;
+            user-select: auto !important;
+        }
         .sop-content h2 {
             font-size: 1.25rem;
             font-weight: 800;
@@ -111,19 +126,36 @@
             margin: 8px 0;
             line-height: 1.5;
         }
+        /* 動態浮水印圖層 */
+        #dynamicWatermarkLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background-repeat: repeat;
+            opacity: 0.85;
+        }
+        /* 列印與轉存 PDF 白屏防護 */
         @media print {
-            .no-print {
+            body * {
                 display: none !important;
             }
-            body {
-                background: white !important;
-                color: black !important;
-                padding-top: 0 !important;
+            body::after {
+                content: "何時旅遊內部機密資料．版權所有．嚴禁列印與外流";
+                display: block !important;
+                font-size: 18pt;
+                font-weight: bold;
+                text-align: center;
+                margin-top: 40vh;
+                color: #000000;
             }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased pt-20">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pt-20" oncontextmenu="return false;" onselectstart="return false;" ondragstart="return false;">
+
+    <!-- 動態浮水印遮罩層 (登入後自動啟動) -->
+    <div id="dynamicWatermarkLayer" class="hidden"></div>
 
     <!-- 頂部固定導航列 -->
     <header class="fixed top-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md text-white z-40 border-b border-slate-800 shadow-lg no-print">
@@ -650,7 +682,7 @@
     <!-- ========================================== -->
     <div id="tabContentDashboard" class="hidden">
         
-        <!-- 查詢驗證閘門 (已移除預設密碼文字) -->
+        <!-- 查詢驗證閘門 -->
         <div id="dashAuthGate" class="max-w-md mx-auto my-20 p-8 bg-white rounded-2xl shadow-xl border border-slate-200 text-center">
             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
                 <i class="fa-solid fa-id-card-clip"></i>
@@ -689,7 +721,7 @@
                 </button>
             </div>
 
-            <!-- 視圖 A：管理員全體總覽 (恢復同步試算表按鈕) -->
+            <!-- 視圖 A：管理員全體總覽 -->
             <div id="adminView" class="hidden space-y-6">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
@@ -760,10 +792,10 @@
                 </div>
             </div>
 
-            <!-- 視圖 B：個人領隊狀態卡 + 點選才展開之雙手冊清單 (支援平滑捲動與防呆) -->
+            <!-- 視圖 B：個人領隊狀態卡 + 點選才展開之雙手冊清單 -->
             <div id="leaderView" class="hidden max-w-4xl mx-auto space-y-10">
                 
-                <!-- 1. 個人狀態卡 (已整合半年複審倒數與維持標準提示) -->
+                <!-- 1. 個人狀態卡 -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
                     <div class="p-6 sm:p-8 bg-gradient-to-r from-slate-900 to-sky-950 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-4 text-center sm:text-left">
@@ -1778,7 +1810,7 @@
         </div>
     </footer>
 
-    <!-- JavaScript 權限驗證、Google 試算表串接與分頁控制 -->
+    <!-- JavaScript 權限驗證、防拷貝保護、動態浮水印與 Google 試算表串接 -->
     <script>
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzeJPcJO3wbUhKDc9j8uk8Wt5gTsyFejk0GkefJgvDg0S0aa_SUzw7GKamRh3nyts3PkQ/exec";
         const ADMIN_PASSWORD = "HORAZ2027";
@@ -1789,6 +1821,65 @@
         ];
 
         let LEADER_DATABASE = [];
+
+        // 全站防複製、防快捷鍵與防檢視原始碼保護
+        document.addEventListener('keydown', function(e) {
+            const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+            if (!isInput) {
+                if (
+                    (e.ctrlKey || e.metaKey) &&
+                    ['c', 'x', 's', 'p', 'u', 'a'].includes(e.key.toLowerCase())
+                ) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+            if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        document.addEventListener('copy', function(e) {
+            const isInput = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+            if (!isInput) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // 生成個人專屬斜向動態浮水印（截圖追責嚇阻）
+        function applyDynamicWatermark(name, idNumber) {
+            const layer = document.getElementById('dynamicWatermarkLayer');
+            if (!layer) return;
+
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const watermarkText = `何時旅遊內部機密 • ${name} (${idNumber}) • ${timeStr}`;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 420;
+            canvas.height = 260;
+            const ctx = canvas.getContext('2d');
+
+            ctx.rotate((-24 * Math.PI) / 180);
+            ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.085)';
+            ctx.textAlign = 'center';
+            ctx.fillText(watermarkText, 140, 170);
+            ctx.fillText('嚴禁翻拍截圖外流 • 追蹤IP與帳號紀錄', 140, 192);
+
+            layer.style.backgroundImage = `url(${canvas.toDataURL('image/png')})`;
+            layer.classList.remove('hidden');
+        }
+
+        function clearDynamicWatermark() {
+            const layer = document.getElementById('dynamicWatermarkLayer');
+            if (layer) {
+                layer.style.backgroundImage = '';
+                layer.classList.add('hidden');
+            }
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
             initModalCheckboxes();
@@ -1987,10 +2078,6 @@
         }
 
         function getRequirementsDiff(currentLevel, themeCount, designatedCount) {
-            let nextLevel = "";
-            let reqThemes = 0;
-            let reqDesignated = 0;
-
             if (currentLevel === "S") {
                 const diffT = Math.max(0, 6 - themeCount);
                 const diffD = Math.max(0, 6 - designatedCount);
@@ -2062,6 +2149,7 @@
             if (tab === 'levels') {
                 levelsTab.classList.remove('hidden');
                 btnLevels.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow";
+                clearDynamicWatermark();
             } else if (tab === 'dashboard') {
                 dashTab.classList.remove('hidden');
                 btnDash.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow";
@@ -2111,6 +2199,7 @@
             if (!role) {
                 gate.classList.remove('hidden');
                 container.classList.add('hidden');
+                clearDynamicWatermark();
                 return;
             }
 
@@ -2123,6 +2212,7 @@
                 roleBadge.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
                 roleBadge.textContent = "管理者模式 (全體名冊)";
                 welcomeText.textContent = "歡迎進入國內領隊職級管理總台，可掌握全體領隊之主題標籤、指定明細與考核時程。";
+                clearDynamicWatermark();
                 buildAdminDashboard();
             } else if (role === 'LEADER') {
                 adminView.classList.add('hidden');
@@ -2133,13 +2223,17 @@
                 roleBadge.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300";
                 roleBadge.textContent = "領隊個人專案檔案";
                 welcomeText.textContent = `您好，${leader ? leader.name : '領隊'}！以下為您目前在何時旅遊的考核數據、專長標籤、時程與標準作業手冊。`;
-                if (leader) buildLeaderView(leader);
+                if (leader) {
+                    buildLeaderView(leader);
+                    applyDynamicWatermark(leader.name, leader.idNumber);
+                }
             }
         }
 
         function logoutDashboard() {
             sessionStorage.removeItem('horaz_dash_role');
             sessionStorage.removeItem('horaz_dash_leader_id');
+            clearDynamicWatermark();
             renderDashboardState();
         }
 
