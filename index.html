@@ -166,7 +166,7 @@
                 <div class="mt-8 md:mt-0 flex flex-wrap gap-3 justify-center md:justify-end">
                     <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-center min-w-[110px]">
                         <div class="text-xs text-slate-400">領隊費最高薪酬</div>
-                        <div class="text-xl font-bold text-amber-400">NT$ 4,000</div>
+                        <div class="text-xl font-bold text-amber-400">NT$ 4,500</div>
                     </div>
                     <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-center min-w-[110px]">
                         <div class="text-xs text-slate-400">SA級專業職能維持津貼</div>
@@ -210,7 +210,7 @@
                             <div class="my-4 py-3 border-y border-amber-200 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
                                 <div>
-                                    <span class="text-2xl font-black text-amber-600">NT$ 4,000</span>
+                                    <span class="text-2xl font-black text-amber-600">NT$ 4,500</span>
                                     <span class="text-xs text-slate-400">/ 日</span>
                                 </div>
                             </div>
@@ -291,7 +291,7 @@
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
                                 <div>
-                                    <span class="text-2xl font-black text-sky-600">NT$ 3,500</span>
+                                    <span class="text-2xl font-black text-sky-600">NT$ 4,000</span>
                                     <span class="text-xs text-slate-400">/ 日</span>
                                 </div>
                             </div>
@@ -365,7 +365,7 @@
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
                                 <div>
-                                    <span class="text-2xl font-black text-slate-800">NT$ 3,000</span>
+                                    <span class="text-2xl font-black text-slate-800">NT$ 3,500</span>
                                     <span class="text-xs text-slate-400">/ 日</span>
                                 </div>
                             </div>
@@ -408,7 +408,7 @@
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
                                 <div>
-                                    <span class="text-2xl font-black text-slate-700">NT$ 2,800</span>
+                                    <span class="text-2xl font-black text-slate-700">NT$ 3,200</span>
                                     <span class="text-xs text-slate-400">/ 日</span>
                                 </div>
                             </div>
@@ -780,7 +780,7 @@
                         </div>
                         <div class="text-center sm:text-right">
                             <span class="text-xs text-slate-300 block">目前適用出團日費</span>
-                            <span class="text-2xl font-black text-amber-400" id="leaderCardFee">NT$ 4,000 / 日</span>
+                            <span class="text-2xl font-black text-amber-400" id="leaderCardFee">NT$ 4,500 / 日</span>
                         </div>
                     </div>
 
@@ -1713,10 +1713,10 @@
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">目前職級 *</label>
                         <select id="modalLevel" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
-                            <option value="S">S 級 (每日 4000)</option>
-                            <option value="A">A 級 (每日 3500)</option>
-                            <option value="B">B 級 (每日 3000)</option>
-                            <option value="C" selected>C 級 (每日 2800)</option>
+                            <option value="S">S 級 (每日 4500)</option>
+                            <option value="A">A 級 (每日 4000)</option>
+                            <option value="B">B 級 (每日 3500)</option>
+                            <option value="C" selected>C 級 (每日 3200)</option>
                         </select>
                     </div>
                     <div>
@@ -2254,16 +2254,16 @@
 
             if (l.currentLevel === 'S') {
                 badge.className = "w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl shadow-md bg-amber-500 text-white";
-                fee.textContent = "NT$ 4,000 / 日";
+                fee.textContent = "NT$ 4,500 / 日";
             } else if (l.currentLevel === 'A') {
                 badge.className = "w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl shadow-md bg-sky-600 text-white";
-                fee.textContent = "NT$ 3,500 / 日";
+                fee.textContent = "NT$ 4,000 / 日";
             } else if (l.currentLevel === 'B') {
                 badge.className = "w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl shadow-md bg-slate-700 text-white";
-                fee.textContent = "NT$ 3,000 / 日";
+                fee.textContent = "NT$ 3,500 / 日";
             } else {
                 badge.className = "w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl shadow-md bg-slate-400 text-white";
-                fee.textContent = "NT$ 2,800 / 日";
+                fee.textContent = "NT$ 3,200 / 日";
             }
 
             // 統一轉換為 YYYY/MM/DD 斜線格式
@@ -2343,17 +2343,17 @@
             list.innerHTML = '';
             if (l.currentLevel === 'S') {
                 list.innerHTML = `
-                    <li><strong>每日帶團費 NT$ 4,000</strong>，享有專屬客製團與旗艦首發優先派團。</li>
+                    <li><strong>每日帶團費 NT$ 4,500</strong>，享有專屬客製團與旗艦首發優先派團。</li>
                     <li><strong>專業職能維持津貼</strong>：每月 NT$ 2,700（依排團約定核發）。</li>
                     <li><strong>團體意外＋醫療險</strong>：公司全額負擔意外 100 萬＋醫療 2 萬保險保障。</li>
                     <li><strong>交通補助升級</strong>：跨縣市調度接團補助<strong>高鐵標準車廂</strong>來回全額。</li>
-                    <li><strong>年終績效獎金</strong>：每年歲末依照<strong>個人績效發放年終獎金<strong>。</li>
+                    <li><strong>年終績效獎金</strong>：每年歲末依照<strong>個人績效發放年終獎金</strong>。</li>
                     <li><strong>生日五星住宿</strong>：生日當月享有全額免費國內五星飯店住宿券乙晚。</li>
                     <li><strong>何時國內員旅</strong>：全額免費參與內部年度國內員工旅遊。</li>
                 `;
             } else if (l.currentLevel === 'A') {
                 list.innerHTML = `
-                    <li><strong>每日帶團費 NT$ 3,500</strong>，為公司常規主力與主題團核心代表。</li>
+                    <li><strong>每日帶團費 NT$ 4,000</strong>，為公司常規主力與主題團核心代表。</li>
                     <li><strong>專業職能維持津貼</strong>：每月 NT$ 2,700（依排團約定核發）。</li>
                     <li><strong>團體意外＋醫療險</strong>：公司全額負擔意外 100 萬＋醫療 2 萬保險保障。</li>
                     <li><strong>交通補助升級</strong>：跨縣市調度接團補助<strong>高鐵標準車廂</strong>來回全額。</li>
@@ -2361,7 +2361,7 @@
                 `;
             } else {
                 list.innerHTML = `
-                    <li><strong>每日帶團費 NT$ ${l.currentLevel === 'B' ? '3,000' : '2,800'}</strong>。</li>
+                    <li><strong>每日帶團費 NT$ ${l.currentLevel === 'B' ? '3,500' : '3,200'}</strong>。</li>
                     <li><strong>交通補助</strong>：跨縣市調度接團補助<strong>台鐵對號列車</strong>（自強號）來回全額。</li>
                     <li>行程未包含領隊用餐時，享有標準誤餐費（早餐 150、午晚餐各 200）。</li>
                     <li>繳交符合驗收規格之精選 35 張照片與 90 秒影片，享有影音製作費 300～500 元。</li>
