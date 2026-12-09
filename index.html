@@ -621,12 +621,6 @@
                                     </div>
                                 </div>
 
-                                <!-- 警語提醒領隊 -->
-                                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11px] font-bold">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
-                                    <span>提醒：此團備註到出發前都可能異動，以團控交團為主。</span>
-                                </div>
-
                                 <!-- 前一個月／本月／後一個月 總計三個月出團數／天數／預計可領金額 -->
                                 <div class="bg-white rounded-xl border border-purple-200 p-3 space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
@@ -636,6 +630,12 @@
                                     <div id="leaderThreeMonthSummaryGrid" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs"></div>
                                 </div>
 
+                                <div class="flex justify-end">
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[11px] font-black shadow-2xs">
+                                        <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+                                        <span>此團備註到出發前都可能異動，以團控交團為主。</span>
+                                    </div>
+                                </div>
                                 <div id="leaderAssignedTripsContainer" class="space-y-2 text-xs"></div>
                             </div>
 
@@ -933,6 +933,102 @@
     </div>
 
 
+
+    <!-- 領隊自助建檔（新領隊）＆ 資料確認補齊（舊領隊）專屬表單彈窗 -->
+    <div id="leaderSelfServiceModal" style="display: none;" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden my-6 text-xs">
+            <div id="lssModalHeader" class="p-6 bg-gradient-to-r from-slate-900 to-purple-950 text-white flex items-center justify-between gap-3">
+                <div>
+                    <span id="lssModeBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] mb-1.5">新領隊資料建檔</span>
+                    <h3 id="lssModalTitle" class="text-lg sm:text-xl font-black text-white">何時旅遊 領隊基本與帳戶資料登錄</h3>
+                    <p id="lssModalSub" class="text-xs text-slate-300 mt-0.5">所有欄位皆為必填，填寫送出後將即時同步至產品部調度後台。</p>
+                </div>
+                <button type="button" onclick="closeLeaderSelfServiceModal()" class="text-slate-300 hover:text-white text-lg p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="leaderSelfServiceForm" onsubmit="submitLeaderSelfServiceForm(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+                <input type="hidden" id="lssModeInput" value="NEW">
+                <input type="hidden" id="lssTargetIdInput" value="">
+
+                <div id="lssAlertBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold leading-relaxed"></div>
+
+                <!-- 區塊一：基本個資 -->
+                <div class="space-y-3">
+                    <div class="font-black text-slate-900 text-sm flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+                        <i class="fa-solid fa-id-card text-purple-600"></i>
+                        <span>一、領隊基本資料（全部必填）</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">領隊姓名 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssName" required placeholder="請輸入真實姓名" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-purple-900 mb-1">領隊綽號 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssNickname" required placeholder="例如：小明哥 / 卡卡" class="w-full px-3 py-2.5 bg-purple-50/40 focus:bg-white border border-purple-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">身分證字號 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssIdCard" required maxlength="12" placeholder="A123456789" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-mono uppercase font-bold">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">聯絡電話 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssPhone" required placeholder="0912-345-678" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">居住地（縣市區域） <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssResidence" required placeholder="例如：新北市三重區" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">出生年月日 <span class="text-rose-600">*</span></label>
+                            <input type="date" id="lssBirthday" required class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 區塊二：領隊撥款帳戶資訊 -->
+                <div class="space-y-3 pt-2">
+                    <div class="font-black text-slate-900 text-sm flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+                        <i class="fa-solid fa-building-columns text-emerald-600"></i>
+                        <span>二、領隊撥款帳戶資訊（全部必填）</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">銀行名稱（含代碼） <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssBankName" required placeholder="例如：822 中國信託商業銀行" class="w-full px-3 py-2.5 bg-emerald-50/30 focus:bg-white border border-emerald-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">分行名稱 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssBankBranch" required placeholder="例如：敦南分行" class="w-full px-3 py-2.5 bg-emerald-50/30 focus:bg-white border border-emerald-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">帳戶戶名 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssAccountName" required placeholder="須與領隊本人姓名一致" class="w-full px-3 py-2.5 bg-emerald-50/30 focus:bg-white border border-emerald-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">銀行帳號 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssAccountNumber" required placeholder="請輸入完整存摺帳號（純數字）" class="w-full px-3 py-2.5 bg-emerald-50/30 focus:bg-white border border-emerald-300 rounded-xl font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeLeaderSelfServiceModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-bold hover:bg-slate-100">
+                        取消
+                    </button>
+                    <button type="submit" id="lssSubmitBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="lssSubmitBtnText">確認資料無誤並送出</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 領隊全部過往與未來月份出團數／天數／預計領取金額統計彈窗 -->
     <div id="leaderEarningsHistoryModal" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[86vh] flex flex-col border border-slate-200 overflow-hidden text-xs">
@@ -1030,6 +1126,25 @@
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">生日</label>
                         <input type="date" id="modalBirthday" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-emerald-50/50 p-3 rounded-xl border border-emerald-200">
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1">銀行名稱</label>
+                        <input type="text" id="modalBankName" class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1">分行名稱</label>
+                        <input type="text" id="modalBankBranch" class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1">戶名</label>
+                        <input type="text" id="modalAccountName" class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1">帳號</label>
+                        <input type="text" id="modalAccountNumber" class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-lg font-mono">
                     </div>
                 </div>
 
@@ -1309,6 +1424,211 @@
             }
         }
 
+        let hasProcessedSelfServiceUrl = false;
+
+        function checkLeaderSelfServiceUrlParams() {
+            if (hasProcessedSelfServiceUrl) return;
+            const params = new URLSearchParams(window.location.search);
+            const isRegister = params.get("registerLeader") === "1";
+            const isVerify = params.get("verifyLeader") === "1";
+            if (!isRegister && !isVerify) return;
+
+            hasProcessedSelfServiceUrl = true;
+            const modal = document.getElementById("leaderSelfServiceModal");
+            const badge = document.getElementById("lssModeBadge");
+            const title = document.getElementById("lssModalTitle");
+            const sub = document.getElementById("lssModalSub");
+            const alertBox = document.getElementById("lssAlertBanner");
+            const modeInput = document.getElementById("lssModeInput");
+            const targetIdInput = document.getElementById("lssTargetIdInput");
+            const btnText = document.getElementById("lssSubmitBtnText");
+
+            document.getElementById("leaderSelfServiceForm").reset();
+            alertBox.classList.add("hidden");
+
+            if (isRegister) {
+                modeInput.value = "NEW";
+                targetIdInput.value = "";
+                badge.textContent = "🆕 新領隊資料建檔";
+                badge.className = "inline-block px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px] mb-1.5";
+                title.textContent = "歡迎加入何時旅遊！新領隊資料建檔";
+                sub.textContent = "請完整填寫以下所有基本資料與撥款帳戶資訊（每一欄皆為必填），送出後即完成建檔。";
+                btnText.textContent = "送出新領隊資料";
+                document.getElementById("lssIdCard").readOnly = false;
+                modal.style.display = "flex";
+            } else if (isVerify) {
+                const paramId = (params.get("id") || "").trim().toUpperCase();
+                const paramLeader = (params.get("leader") || "").trim();
+                const matched = LEADER_DATABASE.find(l =>
+                    (paramId && l.idNumber === paramId) ||
+                    (paramLeader && l.name === paramLeader)
+                );
+
+                modeInput.value = "VERIFY";
+                badge.textContent = "📋 舊領隊資料確認與補齊";
+                badge.className = "inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] mb-1.5";
+                title.textContent = "領隊個人資料與帳戶資訊確認";
+                sub.textContent = "請核對以下資料是否正確，若有缺少的欄位請務必填寫補齊後才能送出。";
+                btnText.textContent = "確認資料正確並送出更新";
+
+                if (matched) {
+                    targetIdInput.value = matched.id || matched.idNumber;
+                    document.getElementById("lssName").value = matched.name || "";
+                    document.getElementById("lssNickname").value = matched.nickname || "";
+                    document.getElementById("lssIdCard").value = matched.idNumber || "";
+                    document.getElementById("lssPhone").value = matched.phone || "";
+                    document.getElementById("lssResidence").value = matched.residence || "";
+                    document.getElementById("lssBirthday").value = matched.birthday || "";
+                    document.getElementById("lssBankName").value = matched.bankName || "";
+                    document.getElementById("lssBankBranch").value = matched.bankBranch || "";
+                    document.getElementById("lssAccountName").value = matched.accountName || "";
+                    document.getElementById("lssAccountNumber").value = matched.accountNumber || "";
+
+                    const missingLabels = [];
+                    if (!matched.name) missingLabels.push("領隊姓名");
+                    if (!matched.nickname) missingLabels.push("領隊綽號");
+                    if (!matched.idNumber) missingLabels.push("身分證字號");
+                    if (!matched.phone) missingLabels.push("聯絡電話");
+                    if (!matched.residence) missingLabels.push("居住地");
+                    if (!matched.birthday) missingLabels.push("出生年月日");
+                    if (!matched.bankName) missingLabels.push("銀行名稱");
+                    if (!matched.bankBranch) missingLabels.push("分行名稱");
+                    if (!matched.accountName) missingLabels.push("帳戶戶名");
+                    if (!matched.accountNumber) missingLabels.push("銀行帳號");
+
+                    alertBox.classList.remove("hidden");
+                    if (missingLabels.length > 0) {
+                        alertBox.innerHTML = `⚠️ 系統偵測您目前尚缺少以下 <strong>${missingLabels.length}</strong> 項資料：<span class="text-rose-700 underline">${missingLabels.join("、")}</span>，請補齊全部必填欄位後按送出！`;
+                    } else {
+                        alertBox.innerHTML = `✓ 您目前的基本與帳戶資料已完整，請再次核對是否正確（如有變更可直接修改），確認無誤請按下方送出按鈕。`;
+                    }
+                } else {
+                    targetIdInput.value = "";
+                    if (paramLeader) document.getElementById("lssName").value = paramLeader;
+                    if (paramId) document.getElementById("lssIdCard").value = paramId;
+                    alertBox.classList.remove("hidden");
+                    alertBox.textContent = "請填寫並核對以下所有必填欄位後送出更新。";
+                }
+                modal.style.display = "flex";
+            }
+        }
+
+        window.closeLeaderSelfServiceModal = function() {
+            document.getElementById("leaderSelfServiceModal").style.display = "none";
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        };
+
+        window.submitLeaderSelfServiceForm = async function(e) {
+            e.preventDefault();
+            const mode = document.getElementById("lssModeInput").value;
+            const targetId = document.getElementById("lssTargetIdInput").value;
+            const btn = document.getElementById("lssSubmitBtn");
+
+            const payload = {
+                name: document.getElementById("lssName").value.trim(),
+                nickname: document.getElementById("lssNickname").value.trim(),
+                idCard: document.getElementById("lssIdCard").value.replace(/\s+/g, "").toUpperCase(),
+                idNumber: document.getElementById("lssIdCard").value.replace(/\s+/g, "").toUpperCase(),
+                phone: document.getElementById("lssPhone").value.trim(),
+                residence: document.getElementById("lssResidence").value.trim(),
+                birthday: document.getElementById("lssBirthday").value.trim(),
+                bankName: document.getElementById("lssBankName").value.trim(),
+                bankBranch: document.getElementById("lssBankBranch").value.trim(),
+                accountName: document.getElementById("lssAccountName").value.trim(),
+                accountNumber: document.getElementById("lssAccountNumber").value.trim()
+            };
+
+            const requiredPairs = [
+                ["領隊姓名", payload.name],
+                ["領隊綽號", payload.nickname],
+                ["身分證字號", payload.idCard],
+                ["聯絡電話", payload.phone],
+                ["居住地", payload.residence],
+                ["出生年月日", payload.birthday],
+                ["銀行名稱", payload.bankName],
+                ["分行名稱", payload.bankBranch],
+                ["帳戶戶名", payload.accountName],
+                ["銀行帳號", payload.accountNumber]
+            ];
+            const emptyOnes = requiredPairs.filter(([, v]) => !v).map(([label]) => label);
+            if (emptyOnes.length > 0) {
+                alert(`以下欄位為必填，請補齊後再送出：\n${emptyOnes.join("、")}`);
+                return;
+            }
+
+            if (!isCloudReady || !dispatchDocRef) {
+                alert("雲端資料庫尚未連線完成，請稍候再試一次。");
+                return;
+            }
+
+            btn.disabled = true;
+            try {
+                const snap = await getDoc(dispatchDocRef);
+                const docData = snap.exists() ? snap.data() : (fullDispatchDocData || {});
+                const list = Array.isArray(docData.leaderMaster) ? [...docData.leaderMaster] : [];
+                const now = new Date();
+                const nowStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+                let existingIdx = -1;
+                if (targetId) {
+                    existingIdx = list.findIndex(item => item.id === targetId || (item.idCard || item.idNumber || "").toUpperCase() === targetId.toUpperCase());
+                }
+                if (existingIdx === -1) {
+                    existingIdx = list.findIndex(item => (item.idCard || item.idNumber || "").toUpperCase() === payload.idCard);
+                }
+
+                if (existingIdx >= 0) {
+                    list[existingIdx] = {
+                        ...list[existingIdx],
+                        ...payload,
+                        lastVerifiedAt: nowStr
+                    };
+                } else {
+                    list.push({
+                        id: "LM_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+                        ...payload,
+                        accessEnabled: true,
+                        currentLevel: "C",
+                        stability: "出團穩定無重大疏失",
+                        themeTags: [],
+                        themeCount: 0,
+                        designatedDetails: [],
+                        designatedCount: 0,
+                        passedDate: "",
+                        nextAssessmentDate: "",
+                        note: "新領隊線上自助建檔",
+                        statusNote: "新領隊線上自助建檔",
+                        lastVerifiedAt: nowStr
+                    });
+                }
+
+                await setDoc(dispatchDocRef, {
+                    ...docData,
+                    leaderMaster: list,
+                    updatedAt: new Date().toISOString()
+                });
+
+                const banner = document.getElementById("directAcceptBanner");
+                const titleEl = document.getElementById("directAcceptTitle");
+                const descEl = document.getElementById("directAcceptDesc");
+                if (banner && titleEl && descEl) {
+                    banner.classList.remove("hidden");
+                    titleEl.textContent = mode === "NEW"
+                        ? `✅ 歡迎 ${payload.name}（${payload.nickname}）！新領隊資料已建檔完成`
+                        : `✅ 感謝 ${payload.name}（${payload.nickname}）！個人與帳戶資料已確認並更新完成`;
+                    descEl.innerHTML = `您的基本資料與撥款帳戶（<strong>${payload.bankName} ${payload.bankBranch}</strong>）已即時同步至產品部調度後台。`;
+                }
+
+                closeLeaderSelfServiceModal();
+            } catch (err) {
+                console.error("Self service save error:", err);
+                alert("送出時發生網路異常，請稍後再試一次。");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
         async function initFirebaseLeaderSync() {
             try {
                 const app = initializeApp(FIREBASE_CONFIG);
@@ -1338,6 +1658,7 @@
                         LEADER_DATABASE = rawLeaders.map(mapLeaderMasterRecord);
                         DISPATCH_GROUPS = Array.isArray(d.groups) ? d.groups : [];
                         PRODUCT_DATA_LIST = Array.isArray(d.productData) ? d.productData : [];
+                        checkLeaderSelfServiceUrlParams();
 
                         const activeRole = sessionStorage.getItem('horaz_dash_role');
                         if (activeRole === 'ADMIN') {
@@ -1386,6 +1707,10 @@
                 phone: document.getElementById('modalPhone').value.trim(),
                 residence: document.getElementById('modalResidence').value.trim(),
                 birthday: document.getElementById('modalBirthday').value,
+                bankName: (document.getElementById('modalBankName')?.value || '').trim(),
+                bankBranch: (document.getElementById('modalBankBranch')?.value || '').trim(),
+                accountName: (document.getElementById('modalAccountName')?.value || '').trim(),
+                accountNumber: (document.getElementById('modalAccountNumber')?.value || '').trim(),
                 themeCount: checkedThemes.length,
                 themeTags: checkedThemes,
                 designatedCount: detailsArr.length,
@@ -1466,6 +1791,10 @@
                 document.getElementById('modalPhone').value = existingLeader.phone || '';
                 document.getElementById('modalResidence').value = existingLeader.residence || '';
                 document.getElementById('modalBirthday').value = existingLeader.birthday || '';
+                if (document.getElementById('modalBankName')) document.getElementById('modalBankName').value = existingLeader.bankName || '';
+                if (document.getElementById('modalBankBranch')) document.getElementById('modalBankBranch').value = existingLeader.bankBranch || '';
+                if (document.getElementById('modalAccountName')) document.getElementById('modalAccountName').value = existingLeader.accountName || '';
+                if (document.getElementById('modalAccountNumber')) document.getElementById('modalAccountNumber').value = existingLeader.accountNumber || '';
                 document.getElementById('modalPassedDate').value = existingLeader.passedDate || '';
                 document.getElementById('modalNextAssessmentDate').value = existingLeader.nextAssessmentDate || '';
                 document.getElementById('modalStatusNote').value = existingLeader.statusNote || '';
