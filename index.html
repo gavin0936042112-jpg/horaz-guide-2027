@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2027 何時旅遊 國內領隊全新分級制度與帶團標準作業規範</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -64,13 +62,6 @@
             border-bottom: 1px dashed #cbd5e1;
             padding-bottom: 0.25rem;
         }
-        .sop-content h4 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #0369a1;
-            margin-top: 1rem;
-            margin-bottom: 0.25rem;
-        }
         .sop-content blockquote {
             background-color: #f8fafc;
             border-left: 4px solid #475569;
@@ -81,37 +72,12 @@
             color: #334155;
             line-height: 1.6;
         }
-        .sop-content ul {
-            list-style-type: disc;
-            padding-left: 1.5rem;
-            margin: 0.5rem 0;
-        }
-        .sop-content ol {
-            list-style-type: decimal;
-            padding-left: 1.5rem;
-            margin: 0.5rem 0;
-        }
-        .sop-content li {
-            margin-bottom: 0.35rem;
-            font-size: 0.875rem;
-            line-height: 1.6;
-        }
-        .sop-content table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1rem 0;
-            font-size: 0.875rem;
-        }
-        .sop-content th, .sop-content td {
-            border: 1px solid #cbd5e1;
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-        }
-        .sop-content th {
-            background-color: #f1f5f9;
-            font-weight: 700;
-            color: #1e293b;
-        }
+        .sop-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+        .sop-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+        .sop-content li { margin-bottom: 0.35rem; font-size: 0.875rem; line-height: 1.6; }
+        .sop-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; }
+        .sop-content th, .sop-content td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+        .sop-content th { background-color: #f1f5f9; font-weight: 700; color: #1e293b; }
         .alert-box {
             background-color: #fffaf0;
             border: 1px dashed #dd6b20;
@@ -144,7 +110,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased pt-20" oncontextmenu="return false;" onselectstart="return false;" ondragstart="return false;">
 
-    <!-- 動態浮水印遮罩層 (登入後自動啟動) -->
     <div id="dynamicWatermarkLayer" class="hidden"></div>
 
     <!-- 頂部固定導航列 -->
@@ -162,7 +127,6 @@
                 </span>
             </div>
 
-            <!-- 主分頁切換按鈕 -->
             <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
                 <button id="navTabLevels" onclick="switchMainTab('levels')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow">
                     <i class="fa-solid fa-award"></i>
@@ -176,9 +140,7 @@
         </div>
     </header>
 
-    <!-- ========================================== -->
     <!-- 分頁一：領隊分級與福利制度 (公開) -->
-    <!-- ========================================== -->
     <div id="tabContentLevels" class="block">
         <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-white py-14 px-4 sm:px-6 lg:px-8 shadow-inner border-b border-slate-800">
             <div class="max-w-7xl mx-auto text-center md:text-left md:flex md:items-center md:justify-between">
@@ -207,7 +169,6 @@
         </div>
 
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
-            <!-- 第一條：S、A、B、C級職級標準 -->
             <section id="levels">
                 <div class="border-b border-slate-200 pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
@@ -220,8 +181,8 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-                    <!-- S 級卡片 -->
-                    <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-xl overflow-hidden flex flex-col relative transform hover:-translate-y-1 transition duration-200">
+                    <!-- S 級 -->
+                    <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-xl overflow-hidden flex flex-col relative">
                         <div class="absolute top-0 right-0 bg-gradient-to-l from-amber-500 to-amber-400 text-slate-950 font-bold text-[11px] px-3 py-1 rounded-bl-lg shadow">
                             <i class="fa-solid fa-crown mr-1"></i>頂級夥伴
                         </div>
@@ -235,59 +196,24 @@
                             </div>
                             <div class="my-4 py-3 border-y border-amber-200 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
-                                <div>
-                                    <span class="text-2xl font-black text-amber-600">NT$ 4,500</span>
-                                    <span class="text-xs text-slate-400">/ 日</span>
-                                </div>
+                                <div><span class="text-2xl font-black text-amber-600">NT$ 4,500</span><span class="text-xs text-slate-400">/ 日</span></div>
                             </div>
-                            <div class="space-y-3 text-xs text-slate-600 flex-1">
-                                <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check text-amber-500"></i> 晉升條件（由 A 級晉升）：
-                                </p>
-                                <ul class="space-y-2 pl-4 list-disc marker:text-amber-500 leading-relaxed">
-                                    <li>出團滿半年且無個人作業疏失或具體事證客訴成立。</li>
-                                    <li>通過何時線控主管出團專案考核。</li>
-                                    <li>具備可帶 <strong class="text-slate-900 underline decoration-amber-400">6 種（含）以上</strong>同好主題旅遊之專業能力。</li>
-                                    <li>半年內整團客人或業務指定出團達 <strong class="text-slate-900">6 團</strong>。</li>
-                                    <li>每一團出團需要幫客人製作回團影片(有額外津貼)。</li>
-                                </ul>
-                                <div class="p-2.5 bg-amber-100/70 rounded-lg text-amber-900 font-medium text-[11px] leading-relaxed mt-2 border border-amber-200 space-y-1">
-                                    <div class="flex items-start gap-1">
-                                        <i class="fa-solid fa-bullhorn mt-0.5 text-amber-700"></i>
-                                        <span>能在行程中主動、真誠地分享何時旅遊核心理念與品牌溫度。</span>
-                                    </div>
-                                    <div class="flex items-start gap-1 pl-4">
-                                        <span>能在行程中主動宣傳國內新上架以及PUSH主推產品</span>
-                                    </div>
-                                </div>
-                                <div class="mt-3 p-2.5 bg-amber-50 rounded-xl border border-amber-200/80 text-[11px] text-amber-950 leading-relaxed">
-                                    <div class="font-bold text-amber-900 flex items-center gap-1 mb-1">
-                                        <i class="fa-solid fa-hourglass-half text-amber-600"></i>
-                                        <span>半年效期與資格維持機制：</span>
-                                    </div>
-                                    <ul class="space-y-1 list-disc pl-3.5 text-amber-900/90">
-                                        <li>考取之級別認證效期為<strong>半年（6 個月）</strong>。</li>
-                                        <li>每半年需依同等標準重新檢視通過；屆期未達標準則調降一級核定。</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-br from-amber-100 via-amber-50 to-orange-50 border-t-2 border-amber-300">
-                            <div class="flex items-center gap-1.5 text-xs font-black text-amber-950 uppercase tracking-wide mb-2.5">
-                                <i class="fa-solid fa-crown text-amber-600 text-sm"></i>
-                                <span>S 級頂級專屬福利禮遇</span>
-                            </div>
-                            <ul class="space-y-2 text-sm font-semibold text-amber-950">
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-amber-600 mt-1 text-xs"></i><span>完整享有 A 級全部津貼與保險福利</span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-coins text-amber-600 mt-1 text-xs"></i><span>年終獎金：<strong class="text-amber-900 underline decoration-amber-400">依績效發放年終獎金</strong></span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-hotel text-amber-600 mt-1 text-xs"></i><span>生日當月：<strong class="text-amber-900 underline decoration-amber-400">全額補助五星住宿乙晚</strong></span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-plane-departure text-amber-600 mt-1 text-xs"></i><span>年度員旅：<strong class="text-amber-900 underline decoration-amber-400">全額補助何時國內員旅</strong></span></li>
+                            <ul class="space-y-2 pl-4 list-disc marker:text-amber-500 text-xs text-slate-600 leading-relaxed flex-1">
+                                <li>出團滿半年且無個人作業疏失或具體客訴成立。</li>
+                                <li>通過何時線控主管出團專案考核。</li>
+                                <li>具備可帶 <strong class="text-slate-900">6 種（含）以上</strong>同好主題旅遊能力。</li>
+                                <li>半年內整團客人或業務指定出團達 <strong class="text-slate-900">6 團</strong>。</li>
+                                <li>每團製作回團影片（享額外津貼）。</li>
                             </ul>
+                        </div>
+                        <div class="p-4 bg-amber-100/80 border-t-2 border-amber-300 text-xs font-semibold text-amber-950 space-y-1.5">
+                            <div>• 完整享有 A 級全部津貼與保險福利</div>
+                            <div>• 年終績效獎金 ＋ 生日五星住宿券 ＋ 國內員旅</div>
                         </div>
                     </div>
 
-                    <!-- A 級卡片 -->
-                    <div class="bg-white rounded-2xl border-2 border-sky-300 shadow-md overflow-hidden flex flex-col relative transform hover:-translate-y-1 transition duration-200">
+                    <!-- A 級 -->
+                    <div class="bg-white rounded-2xl border-2 border-sky-300 shadow-md overflow-hidden flex flex-col relative">
                         <div class="absolute top-0 right-0 bg-sky-100 text-sky-800 font-semibold text-[11px] px-2.5 py-0.5 rounded-bl-lg">核心主力</div>
                         <div class="p-6 flex-1 flex flex-col">
                             <div class="flex items-center gap-3 mb-3">
@@ -299,57 +225,26 @@
                             </div>
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
-                                <div>
-                                    <span class="text-2xl font-black text-sky-600">NT$ 4,000</span>
-                                    <span class="text-xs text-slate-400">/ 日</span>
-                                </div>
+                                <div><span class="text-2xl font-black text-sky-600">NT$ 4,000</span><span class="text-xs text-slate-400">/ 日</span></div>
                             </div>
-                            <div class="space-y-3 text-xs text-slate-600 flex-1">
-                                <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check text-sky-500"></i> 晉升條件（由 B 級晉升）：
-                                </p>
-                                <ul class="space-y-2 pl-4 list-disc marker:text-sky-500 leading-relaxed">
-                                    <li>出團滿半年且無個人作業疏失或具體客訴成案。</li>
-                                    <li>通過何時線控主管出團專案考核。</li>
-                                    <li>具備可帶 <strong class="text-slate-900 underline decoration-sky-400">3 種（含）以上</strong>同好主題旅遊之能力。</li>
-                                    <li>半年內整團客人或業務指定出團達 <strong class="text-slate-900">3 團</strong>。</li>
-                                    <li>每一團出團需要幫客人製作回團影片(有額外津貼)。</li>
-                                </ul>
-                                <div class="p-2.5 bg-sky-100/70 rounded-lg text-sky-950 font-medium text-[11px] leading-relaxed mt-2 border border-sky-200 flex items-start gap-1">
-                                    <i class="fa-solid fa-bullhorn mt-0.5 text-sky-700"></i>
-                                    <span>能在行程中主動宣傳國內新上架以及PUSH主推產品</span>
-                                </div>
-                                <div class="mt-3 p-2.5 bg-sky-50 rounded-xl border border-sky-200/80 text-[11px] text-sky-950 leading-relaxed">
-                                    <div class="font-bold text-sky-900 flex items-center gap-1 mb-1">
-                                        <i class="fa-solid fa-hourglass-half text-sky-600"></i>
-                                        <span>半年效期與資格維持機制：</span>
-                                    </div>
-                                    <ul class="space-y-1 list-disc pl-3.5 text-sky-900/90">
-                                        <li>考取之級別認證效期為<strong>半年（6 個月）</strong>。</li>
-                                        <li>每半年需依同等標準重新複審通過；屆期未達標準則調降為 B 級。</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-br from-sky-100 via-sky-50 to-blue-50 border-t-2 border-sky-300">
-                            <div class="flex items-center gap-1.5 text-xs font-black text-sky-950 uppercase tracking-wide mb-2.5">
-                                <i class="fa-solid fa-shield-halved text-sky-600 text-sm"></i>
-                                <span>A 級核心專屬福利</span>
-                            </div>
-                            <ul class="space-y-2 text-sm font-semibold text-sky-950">
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-coins text-sky-600 mt-1 text-xs"></i><span>專業職能維持津貼：<strong class="text-sky-700 font-black">NT$ 2,700 / 月</strong></span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-user-shield text-sky-600 mt-1 text-xs"></i><span>團體意外 100 萬 + 醫療 2 萬保障</span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-utensils text-sky-600 mt-1 text-xs"></i><span>每半年免費享有定期餐敘聯誼</span></li>
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-train text-sky-600 mt-1 text-xs"></i><span>交通補助升級：<strong class="text-sky-800">高鐵標準車廂對號座</strong></span></li>
+                            <ul class="space-y-2 pl-4 list-disc marker:text-sky-500 text-xs text-slate-600 leading-relaxed flex-1">
+                                <li>出團滿半年且無個人作業疏失或具體客訴成案。</li>
+                                <li>通過何時線控主管出團專案考核。</li>
+                                <li>具備可帶 <strong class="text-slate-900">3 種（含）以上</strong>同好主題旅遊能力。</li>
+                                <li>半年內整團客人或業務指定出團達 <strong class="text-slate-900">3 團</strong>。</li>
                             </ul>
+                        </div>
+                        <div class="p-4 bg-sky-100/80 border-t-2 border-sky-300 text-xs font-semibold text-sky-950 space-y-1.5">
+                            <div>• 專業職能維持津貼 NT$ 2,700 / 月</div>
+                            <div>• 團體意外 100 萬 + 醫療 2 萬 ＋ 高鐵標準車廂補助</div>
                         </div>
                     </div>
 
-                    <!-- B 級卡片 -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col relative transform hover:-translate-y-1 transition duration-200">
+                    <!-- B 級 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
                         <div class="p-6 flex-1 flex flex-col">
                             <div class="flex items-center gap-3 mb-3">
-                                <span class="w-10 h-10 rounded-xl bg-slate-700 text-white font-black text-lg flex items-center justify-center shadow-sm">B</span>
+                                <span class="w-10 h-10 rounded-xl bg-slate-700 text-white font-black text-lg flex items-center justify-center">B</span>
                                 <div>
                                     <h4 class="font-bold text-lg text-slate-900">長期配合合作夥伴</h4>
                                     <p class="text-xs text-slate-500">成熟穩定 • 各線常態即戰力</p>
@@ -357,39 +252,23 @@
                             </div>
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
-                                <div>
-                                    <span class="text-2xl font-black text-slate-800">NT$ 3,500</span>
-                                    <span class="text-xs text-slate-400">/ 日</span>
-                                </div>
+                                <div><span class="text-2xl font-black text-slate-800">NT$ 3,500</span><span class="text-xs text-slate-400">/ 日</span></div>
                             </div>
-                            <div class="space-y-3 text-xs text-slate-600 flex-1">
-                                <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check text-slate-500"></i> 晉升條件（由 C 級晉升）：
-                                </p>
-                                <ul class="space-y-2 pl-4 list-disc marker:text-slate-400 leading-relaxed">
-                                    <li>C 級領隊每月可配合排定檔期達 <strong class="text-slate-900">5 團</strong>。</li>
-                                    <li>無因個人作業疏失或遭客人具體打槍客訴。</li>
-                                    <li>具備良好溝通與各項常規行程帶領手感。</li>
-                                    <li>每一團出團需要幫客人製作回團影片(有額外津貼)。</li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-slate-100/90 border-t-2 border-slate-300">
-                            <div class="flex items-center gap-1.5 text-xs font-black text-slate-800 uppercase tracking-wide mb-2.5">
-                                <i class="fa-solid fa-bus text-slate-600 text-sm"></i>
-                                <span>出差差旅規範</span>
-                            </div>
-                            <ul class="space-y-2 text-sm font-semibold text-slate-800">
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-train text-slate-600 mt-1 text-xs"></i><span>交通補助：<strong class="text-slate-900">台鐵對號列車為主</strong></span></li>
+                            <ul class="space-y-2 pl-4 list-disc marker:text-slate-400 text-xs text-slate-600 leading-relaxed flex-1">
+                                <li>C 級領隊每月可配合排定檔期達 <strong class="text-slate-900">5 團</strong>。</li>
+                                <li>無因個人作業疏失或遭客人具體打槍客訴。</li>
                             </ul>
+                        </div>
+                        <div class="p-4 bg-slate-100 border-t-2 border-slate-300 text-xs font-semibold text-slate-800">
+                            • 交通補助：台鐵對號列車為主
                         </div>
                     </div>
 
-                    <!-- C 級卡片 -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col relative transform hover:-translate-y-1 transition duration-200">
+                    <!-- C 級 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
                         <div class="p-6 flex-1 flex flex-col">
                             <div class="flex items-center gap-3 mb-3">
-                                <span class="w-10 h-10 rounded-xl bg-slate-400 text-white font-black text-lg flex items-center justify-center shadow-md">C</span>
+                                <span class="w-10 h-10 rounded-xl bg-slate-400 text-white font-black text-lg flex items-center justify-center">C</span>
                                 <div>
                                     <h4 class="font-bold text-lg text-slate-900">合作夥伴</h4>
                                     <p class="text-xs text-slate-400">特約儲備 • 新進與合作支援</p>
@@ -397,178 +276,14 @@
                             </div>
                             <div class="my-4 py-3 border-y border-slate-100 flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500 font-medium">每日帶團費</span>
-                                <div>
-                                    <span class="text-2xl font-black text-slate-700">NT$ 3,200</span>
-                                    <span class="text-xs text-slate-400">/ 日</span>
-                                </div>
+                                <div><span class="text-2xl font-black text-slate-700">NT$ 3,200</span><span class="text-xs text-slate-400">/ 日</span></div>
                             </div>
-                            <div class="space-y-3 text-xs text-slate-600 flex-1">
-                                <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-info-circle text-slate-400"></i> 資格與任務定位：
-                                </p>
-                                <ul class="space-y-2 pl-4 list-disc marker:text-slate-300 leading-relaxed">
-                                    <li>依既定標準作業規範（SOP）平穩完成出團任務與各項行政回傳。</li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-slate-100/90 border-t-2 border-slate-300">
-                            <div class="flex items-center gap-1.5 text-xs font-black text-slate-800 uppercase tracking-wide mb-2.5">
-                                <i class="fa-solid fa-bus text-slate-600 text-sm"></i>
-                                <span>出差差旅規範</span>
-                            </div>
-                            <ul class="space-y-2 text-sm font-semibold text-slate-800">
-                                <li class="flex items-start gap-2"><i class="fa-solid fa-train text-slate-600 mt-1 text-xs"></i><span>交通補助：<strong class="text-slate-900">台鐵對號列車為主</strong></span></li>
+                            <ul class="space-y-2 pl-4 list-disc marker:text-slate-300 text-xs text-slate-600 leading-relaxed flex-1">
+                                <li>依既定標準作業規範（SOP）平穩完成出團任務與各項行政回傳。</li>
                             </ul>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 第二條：差旅補助與影音製作費 -->
-            <section id="allowance">
-                <div class="border-b border-slate-200 pb-4 mb-8">
-                    <span class="text-sky-600 font-bold text-xs tracking-wider uppercase">Article 02</span>
-                    <h3 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-receipt text-sky-600"></i> 差旅補貼與回團影音製作費規範
-                    </h3>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 text-lg"><i class="fa-solid fa-utensils"></i></div>
-                        <h4 class="font-bold text-base text-slate-900 mb-1">誤餐津貼標準</h4>
-                        <p class="text-xs text-slate-500 mb-4">行程未涵蓋領隊自費用餐時核實報支</p>
-                        <div class="space-y-3 text-sm">
-                            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-lg"><span class="text-slate-600 font-medium">早餐誤餐費</span><span class="font-bold text-slate-900">NT$ 150 <span class="text-xs text-slate-400">/ 餐</span></span></div>
-                            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-lg"><span class="text-slate-600 font-medium">午餐 / 晚餐誤餐費</span><span class="font-bold text-slate-900">NT$ 200 <span class="text-xs text-slate-400">/ 餐</span></span></div>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 text-lg"><i class="fa-solid fa-train-subway"></i></div>
-                        <h4 class="font-bold text-base text-slate-900 mb-1">跨縣市調度交通補助</h4>
-                        <p class="text-xs text-slate-500 mb-4">起訖以「領隊申報之居住縣市」為主（憑票核銷）</p>
-                        <div class="space-y-3 text-xs">
-                            <div class="p-3 bg-amber-50/60 rounded-lg border border-amber-200/60">
-                                <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 bg-amber-500 text-white rounded text-[10px]">S 級</span>
-                                    <span class="px-1.5 py-0.5 bg-sky-600 text-white rounded text-[10px]">A 級</span>
-                                    <span>高鐵標準車廂來回車資</span>
-                                </div>
-                                <p class="text-slate-600">調度至非居住地集合時，補助台灣高鐵標準車廂全額。</p>
-                            </div>
-                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                                <div class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 bg-slate-600 text-white rounded text-[10px]">B 級</span>
-                                    <span class="px-1.5 py-0.5 bg-slate-400 text-white rounded text-[10px]">C 級</span>
-                                    <span>台鐵對號列車來回車資</span>
-                                </div>
-                                <p class="text-slate-600">補助台鐵對號座（自強號）全額來回車資。</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 text-lg"><i class="fa-solid fa-video"></i></div>
-                        <h4 class="font-bold text-base text-slate-900 mb-1">回團影片製作費</h4>
-                        <p class="text-xs text-slate-500 mb-4">產出優質行銷影音，強化社群分享與品牌記憶</p>
-                        <div class="space-y-2 mb-4 text-xs">
-                            <div class="flex justify-between items-center p-2 bg-emerald-50/60 rounded border border-emerald-100"><span class="text-emerald-900 font-medium">一日遊行程回傳</span><span class="font-bold text-emerald-700">NT$ 300 / 團</span></div>
-                            <div class="flex justify-between items-center p-2 bg-emerald-50/60 rounded border border-emerald-100"><span class="text-emerald-900 font-medium">二日（含）以上行程</span><span class="font-bold text-emerald-700">NT$ 500 / 團</span></div>
-                        </div>
-                        <div class="p-3 bg-slate-50 rounded-lg text-[11px] text-slate-600 space-y-1.5 border border-slate-200">
-                            <div class="font-bold text-slate-800 flex items-center gap-1"><i class="fa-solid fa-list-check text-emerald-600"></i> 驗收規範：</div>
-                            <ul class="list-disc pl-4 space-y-1">
-                                <li>短影音長度須<strong>超過 90 秒</strong>。</li>
-                                <li>影片片頭與片尾均需置入<strong>何時旅遊 LOGO</strong>。</li>
-                                <li>側拍活動精選清晰照片達 <strong>35 張以上</strong>。</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 第三條：福利與保障 -->
-            <section id="benefits">
-                <div class="border-b border-slate-200 pb-4 mb-8">
-                    <span class="text-sky-600 font-bold text-xs tracking-wider uppercase">Article 03</span>
-                    <h3 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-award text-sky-600"></i> 等級專屬福利與簽約禮遇
-                    </h3>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-gradient-to-br from-sky-900 to-slate-900 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
-                        <div>
-                            <div class="inline-flex items-center gap-2 px-3 py-1 bg-sky-500/20 text-sky-300 rounded-full text-xs font-semibold mb-4 border border-sky-400/30">
-                                <i class="fa-solid fa-star text-amber-400"></i> S級 與 A級 核心簽約夥伴享有
-                            </div>
-                            <h4 class="text-xl font-bold mb-4">專業職能維持與安心保障</h4>
-                            <ul class="space-y-4 text-sm text-slate-200">
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-sky-800 text-sky-300 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-hand-holding-dollar text-xs"></i></div>
-                                    <div><strong class="text-white block">專業職能維持津貼</strong><span>每月定額補助 <strong class="text-amber-400">NT$ 2,700 元</strong>，穩定淡季收益與職能維護。</span></div>
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-sky-800 text-sky-300 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-shield-virus text-xs"></i></div>
-                                    <div><strong class="text-white block">公司全額負擔團體意外+醫療保險保障</strong><span>享有投保意外100萬+醫療2萬之團體意外保險保障，帶團安全無後顧之憂。</span></div>
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-sky-800 text-sky-300 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-champagne-glasses text-xs"></i></div>
-                                    <div><strong class="text-white block">每半年定期餐敘聯誼</strong><span>每半年免費獲邀參與公司主力領隊之交流餐會。</span></div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="bg-gradient-to-br from-amber-950 via-slate-900 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-amber-500/30 flex flex-col justify-between">
-                        <div>
-                            <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs font-semibold mb-4 border border-amber-400/30">
-                                <i class="fa-solid fa-crown text-amber-400"></i> S 級 首席領隊專屬特權
-                            </div>
-                            <h4 class="text-xl font-bold mb-4">尊榮禮遇與年度共享福利</h4>
-                            <ul class="space-y-4 text-sm text-slate-200">
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-amber-900/60 text-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-500/30"><i class="fa-solid fa-coins text-xs"></i></div>
-                                    <div><strong class="text-amber-300 block">年終績效獎金</strong><span>何時S級領隊夥伴也是員工家人，每年歲末依照個人績效發放年終獎金，達成績效巔峰。</span></div>
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-amber-900/60 text-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-500/30"><i class="fa-solid fa-hotel text-xs"></i></div>
-                                    <div><strong class="text-amber-300 block">國內五星級飯店生日住宿券</strong><span>生日當月份享有全額免費「國內精選五星級飯店一泊一食住宿券乙晚」，慰勞整年度辛勞。</span></div>
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-lg bg-amber-900/60 text-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-500/30"><i class="fa-solid fa-plane-departure text-xs"></i></div>
-                                    <div><strong class="text-amber-300 block">何時旅遊國內員工旅遊福利</strong><span>同享內部正式員工年度優質國內員旅全額免費參與資格，共創夥伴回憶。</span></div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 第四條：違規與退場機制 -->
-            <section id="penalties">
-                <div class="border-b border-slate-200 pb-4 mb-8">
-                    <span class="text-rose-600 font-bold text-xs tracking-wider uppercase">Article 04</span>
-                    <h3 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> 作業疏失、客訴懲處與降級規範
-                    </h3>
-                </div>
-                <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-6">
-                    <p class="text-sm text-slate-700 leading-relaxed mb-6 font-medium">
-                        若領隊於出團期間發生個人作業疏失、違反承攬服務常規，或遭旅客提出明確事證客訴成立者，經查核屬實後依下列規範嚴格處置：
-                    </p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-5 rounded-xl border border-rose-200 shadow-sm">
-                            <div class="flex items-center gap-2 text-amber-700 font-bold mb-2"><i class="fa-solid fa-clock-rotate-left"></i><span>初犯或情節輕微者</span></div>
-                            <ul class="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pl-4">
-                                <li>由主管進行正式內部輔導約談，並列入專案觀察名單。</li>
-                                <li><strong class="text-rose-700">該期晉升審查資格一律遞延 3 個月</strong>。</li>
-                            </ul>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-rose-300 shadow-sm">
-                            <div class="flex items-center gap-2 text-rose-700 font-bold mb-2"><i class="fa-solid fa-ban"></i><span>情節嚴重或多次累犯者</span></div>
-                            <ul class="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pl-4">
-                                <li>視情節輕重由主管會議裁定<strong class="text-rose-700">調降職級一級</strong>處分。</li>
-                                <li>調降後之領隊帶團日費、各項津貼補助均全面依新級別標準核發。</li>
-                                <li>情節重大損及公司商譽或造成損失者，予以<strong class="text-rose-700">暫停派團處分</strong>並追究合約賠償責任。</li>
-                                <li>若有客人反應領隊團上強力洗指定帶團造成客人反應，一律<strong class="text-rose-700">調降職級一級</strong>處分。</li>
-                            </ul>
+                        <div class="p-4 bg-slate-100 border-t-2 border-slate-300 text-xs font-semibold text-slate-800">
+                            • 交通補助：台鐵對號列車為主
                         </div>
                     </div>
                 </div>
@@ -576,11 +291,8 @@
         </main>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 分頁二：職等查詢 & 作業手冊 (連動調度後台領隊主檔) -->
-    <!-- ========================================== -->
+    <!-- 分頁二：職等查詢 & 作業手冊 -->
     <div id="tabContentDashboard" class="hidden">
-        
         <!-- 查詢驗證閘門 -->
         <div id="dashAuthGate" class="max-w-md mx-auto my-20 p-8 bg-white rounded-2xl shadow-xl border border-slate-200 text-center">
             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
@@ -618,7 +330,7 @@
                 </button>
             </div>
 
-            <!-- 視圖 A：管理員全體總覽（與調度後台領隊檔案 DATA 雙向即時同步） -->
+            <!-- 視圖 A：管理員全體總覽 -->
             <div id="adminView" class="hidden space-y-6">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
@@ -643,17 +355,15 @@
                     <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto items-center">
                         <div class="relative w-full sm:w-64">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-                            <input type="text" id="adminSearchInput" oninput="filterAdminTable()" placeholder="搜尋姓名或身分證..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                            <input type="text" id="adminSearchInput" oninput="filterAdminTable()" placeholder="搜尋姓名、綽號或身分證..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-sky-500">
                         </div>
-                        <div class="flex items-center gap-2 w-full sm:w-auto">
-                            <select id="adminLevelFilter" onchange="filterAdminTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
-                                <option value="ALL">全部職等 (ALL)</option>
-                                <option value="S">S 級</option>
-                                <option value="A">A 級</option>
-                                <option value="B">B 級</option>
-                                <option value="C">C 級</option>
-                            </select>
-                        </div>
+                        <select id="adminLevelFilter" onchange="filterAdminTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                            <option value="ALL">全部職等 (ALL)</option>
+                            <option value="S">S 級</option>
+                            <option value="A">A 級</option>
+                            <option value="B">B 級</option>
+                            <option value="C">C 級</option>
+                        </select>
                     </div>
                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <a href="https://gavin0936042112-jpg.github.io/horaz-tracker/dispatch.html" target="_blank" rel="noopener"
@@ -673,7 +383,7 @@
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
-                                    <th class="p-3.5 whitespace-nowrap">姓名</th>
+                                    <th class="p-3.5 whitespace-nowrap">姓名（綽號）</th>
                                     <th class="p-3.5 whitespace-nowrap">登入權限</th>
                                     <th class="p-3.5 whitespace-nowrap">身分證字號</th>
                                     <th class="p-3.5 whitespace-nowrap">目前職級</th>
@@ -692,8 +402,6 @@
 
             <!-- 視圖 B：個人領隊狀態卡 ＋ 調度後台即時指派行程 ＋ 雙手冊清單 -->
             <div id="leaderView" class="hidden max-w-4xl mx-auto space-y-10">
-                
-                <!-- 1. 個人狀態卡 -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
                     <div class="p-6 sm:p-8 bg-gradient-to-r from-slate-900 to-sky-950 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-4 text-center sm:text-left">
@@ -713,7 +421,6 @@
                     </div>
 
                     <div class="p-6 sm:p-8 space-y-6">
-                        <!-- 調度後台即時連動：本領隊已指派之出團任務一覽 -->
                         <div class="p-4 bg-purple-50/80 rounded-xl border border-purple-200 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-black text-purple-950 flex items-center gap-1.5">
@@ -725,7 +432,6 @@
                             <div id="leaderAssignedTripsContainer" class="space-y-2 text-xs"></div>
                         </div>
 
-                        <!-- 考核時程與複審提醒區塊 -->
                         <div class="p-4 bg-slate-100/90 rounded-xl border border-slate-200 space-y-2">
                             <div class="grid grid-cols-2 gap-3 pb-2 border-b border-slate-200/70">
                                 <div>
@@ -784,7 +490,7 @@
                     </div>
                 </div>
 
-                <!-- 2. 手冊專區（點擊卡片才展開） -->
+                <!-- 手冊專區 -->
                 <div class="space-y-4">
                     <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
                         <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -794,14 +500,13 @@
                         <span class="text-xs text-slate-500">點擊展開查閱 SOP 與話術指南</span>
                     </div>
 
-                    <!-- 手冊 A：國內旅遊帶團手冊 v2.0 -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <button onclick="toggleManual('manualDomestic')" class="w-full p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between hover:bg-slate-800 transition">
                             <div class="flex items-center gap-3 text-left">
                                 <span class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center text-sm shadow"><i class="fa-solid fa-bus"></i></span>
                                 <div>
                                     <h4 class="font-bold text-sm sm:text-base">何時旅遊 x 國內旅遊 內部帶團手冊 v2.0</h4>
-                                    <p class="text-[11px] text-slate-300">領隊帶團 SOP 與完整話術指南（全 14 章完整收錄）</p>
+                                    <p class="text-[11px] text-slate-300">領隊帶團 SOP 與完整話術指南</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
@@ -810,48 +515,25 @@
                             </div>
                         </button>
                         <div id="manualDomestic" class="hidden p-6 sm:p-10 sop-content border-t border-slate-200">
-                            <div class="border-b-2 border-slate-900 pb-4 mb-6 text-center">
-                                <h2 class="text-2xl font-black text-slate-900 mb-2 !border-none !bg-transparent !p-0">何時旅遊 x 國內旅遊 內部帶團手冊</h2>
-                                <div class="text-base text-slate-600 font-bold mb-2">領隊帶團 SOP 與完整話術指南</div>
-                                <span class="bg-sky-700 text-white text-xs font-semibold px-3 py-1 rounded">卡卡製作版本：v2.0 (2026.10.27)</span>
-                            </div>
-                            <div class="bg-sky-50 border border-sky-200 border-l-4 border-l-sky-600 p-4 rounded-lg my-6">
-                                <div class="font-bold text-sky-900 text-sm mb-2">★ 核心精神</div>
-                                <div class="text-slate-800 text-sm font-semibold mb-2">「帶著熱忱出發，用專業說好土地的故事；在每個細膩的款待時刻裡，好好感受旅行。」</div>
-                                <div class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
-                                    <p>• <strong>服務熱忱</strong>：服務不是制式的 SOP，是把客人的每件小事，都當成自己的重要大事，用真誠去打動人心。</p>
-                                    <p>• <strong>專業分享</strong>：我們不背誦生硬的歷史年份，透過生動立體的故事，把在地的風土、人情與生活感，說進旅人的心坎裡。</p>
-                                    <p>• <strong>款待時刻</strong>：從遞上一杯剛泡好的熱茶、一個剛好合心意的引導，到安頓好每個細微感受，讓每位團員深刻體會被真心相待的美好。</p>
-                                </div>
-                            </div>
                             <h2>一、出發前準備（核對與前置作業）</h2>
                             <ul>
-                                <li><strong>出團前 7 天確認前置</strong>：主動聯繫團控，確認交團時間（統一出發前 3 個工作天）、確認團包內容與寄送資訊。</li>
-                                <li><strong>出團前 3 天發布行前提醒</strong>：出發 3 天前於群組發布完整注意事項清單（自我介紹、集合時間與地點、遊覽車車號、天氣提醒、建議攜帶物品、飯店特別說明）。</li>
-                                <li><strong>上下車點嚴禁私下答應</strong>：客人要求修改、增加上下車點，請統一聯繫業務窗口。</li>
-                                <li><strong>氣候因素與雨天備案</strong>：一律以地方政府發布之「停止上班上課」公告為準，切勿自行向旅客發布取消訊息，請立即將線控卡卡加入聯絡社群由卡卡發布官方公告。</li>
+                                <li><strong>出團前 7 天確認前置</strong>：主動聯繫團控，確認交團時間（統一出發前 3 個工作天）。</li>
+                                <li><strong>出團前 3 天發布行前提醒</strong>：出發 3 天前於群組發布完整注意事項清單（自我介紹、集合時間地點、車號、天氣提醒、攜帶物品）。</li>
+                                <li><strong>上下車點嚴禁私下答應</strong>：客人要求修改上下車點請統一聯繫業務窗口。</li>
                             </ul>
                             <h2>二、領隊出團專業規範</h2>
                             <ol>
-                                <li><strong>制服穿著標準</strong>：上身穿著公司品牌 POLO 衫或工裝背心（拉鍊拉齊至胸口），穿著黑色或深色合身牛仔褲，嚴禁穿著運動褲、休閒棉褲或拖鞋。</li>
-                                <li><strong>禁菸與敬酒紀律</strong>：出團期間嚴禁在客人面前抽菸，嚴禁飲酒，違者直接停團處分。</li>
-                                <li><strong>品牌代表身分</strong>：客人詢問時一律以「何時旅遊簽約領隊」答覆。</li>
+                                <li><strong>制服穿著標準</strong>：穿著品牌 POLO 衫或工裝背心，深色合身牛仔褲，嚴禁運動褲或拖鞋。</li>
+                                <li><strong>禁菸與敬酒紀律</strong>：出團期間嚴禁在客人面前抽菸與飲酒，違者直接停團處分。</li>
                             </ol>
-                            <h2>三、接隊、車上與景點餐飲飯店標準流程</h2>
+                            <h2>三、接隊、餐飲、住宿與 NAS 上傳規範</h2>
                             <ul>
-                                <li><strong>接隊報到</strong>：集合前 1 小時致電司機，前 10 分鐘抵達現場擺放車條並拍攝車頭與車牌上傳群組；集合逾時最長等候 10 分鐘。</li>
-                                <li><strong>車上安全宣導</strong>：播放安全影片後親自指引 4 個安全門、3 個車窗擊破器、2 個滅火器、1 個車頂逃生門。</li>
-                                <li><strong>景點 5:5 導覽法則</strong>：前半段帶著團員走訪核心拍照點，後半段保留自由逛街拍照；覆誦式宣達集合時間並同步發布群組。</li>
-                                <li><strong>合菜與飯店關懷</strong>：第三道菜出菜順暢後領隊再用餐，第七道菜與上水果時逐桌關懷；進房後駐點守護 2 小時（用晚餐則餐後 1 小時）。</li>
-                                <li><strong>NAS 上傳照片與 3 日內回團報帳</strong>：NAS IP <code>60.251.127.252</code>（帳號 <code>F001</code>／密碼 <code>11111</code>），資料夾命名 <code>出發日期＋團名＋天數＋領隊全名</code>；行程結束後 3 天內完成回團報帳。</li>
+                                <li><strong>接隊報到</strong>：集合前 1 小時致電司機，前 10 分鐘抵達現場擺放車條並拍照回傳群組。</li>
+                                <li><strong>NAS 上傳照片與 3 日內回團報帳</strong>：NAS IP <code>60.251.127.252</code>（帳號 <code>F001</code>／密碼 <code>11111</code>），資料夾命名 <code>出發日期＋團名＋天數＋領隊全名</code>；行程結束後 3 天內完成報帳。</li>
                             </ul>
-                            <div class="text-right text-xs text-slate-400 border-t border-slate-200 pt-3 mt-8">
-                                何時旅遊內部培訓教材．版權所有．追蹤IP定位嚴禁外流
-                            </div>
                         </div>
                     </div>
 
-                    <!-- 手冊 B：旺旅趣寵物團帶團手冊 v9.0 -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <button onclick="toggleManual('manualPet')" class="w-full p-5 bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-800 text-white flex items-center justify-between hover:bg-slate-800 transition">
                             <div class="flex items-center gap-3 text-left">
@@ -867,36 +549,20 @@
                             </div>
                         </button>
                         <div id="manualPet" class="hidden p-6 sm:p-10 sop-content border-t border-slate-200">
-                            <div class="border-b-2 border-emerald-900 pb-4 mb-6 text-center">
-                                <h2 class="text-2xl font-black text-slate-900 mb-2 !border-none !bg-transparent !p-0">何時旅遊 x 旺旅趣 內部帶團手冊</h2>
-                                <div class="text-base text-emerald-800 font-bold mb-2">寵物團領隊帶團 SOP 與完整話術指南</div>
-                                <span class="bg-emerald-700 text-white text-xs font-semibold px-3 py-1 rounded">卡卡製作版本：v9.0 (2026.09.25)</span>
-                            </div>
-                            <div class="bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 p-4 rounded-lg my-6">
-                                <div class="font-bold text-emerald-900 text-sm mb-2">★ 全程帶團最高核心原則：「慢慢來，顧好我們的毛寶貝就好。」</div>
-                                <div class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
-                                    <p>• <strong>觸摸與餵食禮儀</strong>：任何互動、觸摸或餵食前，務必先取得毛孩主人的明確同意。</p>
-                                    <p>• <strong>全體全程牽繩規範</strong>：戶外及公共場所一律必須繫好牽繩，領隊絕不可主動表示可以放繩。</p>
-                                    <p>• <strong>休息站無上車時間限制</strong>：人狗到齊再發車；抵達景點下車前廣播宣導讓毛孩走在主人後方或抱在身上，嚴禁讓毛孩衝在最前方。</p>
-                                    <p>• <strong>冷熱濕紙巾區分</strong>：冰濕紙巾給主人擦臉手消暑，常溫濕紙巾給毛孩擦腳掌；防水墊回收時接觸面朝內對折包好。</p>
-                                </div>
-                            </div>
-                            <div class="text-right text-xs text-slate-400 border-t border-slate-200 pt-3 mt-8">
-                                何時旅遊 x 旺旅趣內部培訓教材．版權所有．追蹤IP定位嚴禁外流
-                            </div>
+                            <h2>核心原則：「慢慢來，顧好我們的毛寶貝就好。」</h2>
+                            <ul>
+                                <li><strong>觸摸與餵食禮儀</strong>：任何互動、觸摸或餵食前，務必先取得毛孩主人的明確同意。</li>
+                                <li><strong>全體全程牽繩規範</strong>：戶外及公共場所一律必須繫好牽繩，領隊絕不可主動表示可以放繩。</li>
+                                <li><strong>休息站無上車時間限制</strong>：人狗到齊再發車；抵達景點下車前廣播宣導讓毛孩走在主人後方或抱在身上，嚴禁讓毛孩衝在最前方。</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-    <!-- ========================================== -->
-    <!-- 新增 / 編輯領隊彈窗 (Modal - 直接雙向寫入調度後台主檔) -->
-    <!-- ========================================== -->
+    <!-- 新增 / 編輯領隊彈窗 -->
     <div id="addLeaderModal" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden my-8">
             <div class="p-5 bg-slate-900 text-white flex justify-between items-center">
@@ -910,14 +576,18 @@
             </div>
             
             <form id="leaderForm" onsubmit="saveLeaderToCloud(event)" class="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">領隊姓名 *</label>
-                        <input type="text" id="modalName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <input type="text" id="modalName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-purple-800 mb-1">領隊綽號</label>
+                        <input type="text" id="modalNickname" placeholder="例如：卡卡" class="w-full px-3 py-2 border border-purple-300 bg-purple-50/40 rounded-lg">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">身分證字號 *</label>
-                        <input type="text" id="modalIdNumber" required class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono focus:ring-1 focus:ring-emerald-500 focus:outline-none" placeholder="A123456789">
+                        <input type="text" id="modalIdNumber" required class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">系統登入權限</label>
@@ -931,7 +601,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">目前職級 *</label>
-                        <select id="modalLevel" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <select id="modalLevel" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
                             <option value="S">S 級 (每日 4500)</option>
                             <option value="A">A 級 (每日 4000)</option>
                             <option value="B">B 級 (每日 3500)</option>
@@ -940,7 +610,7 @@
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">出團穩定度說明</label>
-                        <input type="text" id="modalStability" value="出團穩定無重大疏失" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <input type="text" id="modalStability" value="出團穩定無重大疏失" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
                     </div>
                 </div>
 
@@ -959,41 +629,35 @@
                     </div>
                 </div>
 
-                <!-- 考核時程 -->
                 <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">本級通過日期</label>
-                        <input type="date" id="modalPassedDate" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <input type="date" id="modalPassedDate" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">預計下一階段考核</label>
-                        <input type="date" id="modalNextAssessmentDate" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <input type="date" id="modalNextAssessmentDate" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
                     </div>
                 </div>
 
-                <!-- 十大同好主題勾選區 -->
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">已考核通過之同好主題旅遊標籤：</label>
                     <div id="modalThemesCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl"></div>
                 </div>
 
-                <!-- 業務/客指定出團明細 -->
                 <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block font-bold text-slate-700">業務 / 客指定出團明細清單：</label>
-                        <span class="text-[11px] text-slate-400">格式：日期 | 團名 | 團號 | 指定人</span>
-                    </div>
-                    <textarea id="modalDesignatedDetails" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none font-mono text-[11px]" placeholder="每行一筆，例如：&#10;2026/11/09 | 家庭旅遊台南二日 | STWHWA2A270109A | 客戶窗口楊花花"></textarea>
+                    <label class="block font-bold text-slate-700 mb-1">業務 / 客指定出團明細清單（每行一筆）：</label>
+                    <textarea id="modalDesignatedDetails" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-[11px]"></textarea>
                 </div>
 
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">備註 / 考核現況紀錄說明</label>
-                    <textarea id="modalStatusNote" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none" placeholder="例如：主題專長已達標，等待下期指定團數審核..."></textarea>
+                    <textarea id="modalStatusNote" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    <button type="button" onclick="closeAddLeaderModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 font-bold transition">取消</button>
-                    <button type="submit" id="btnModalSubmit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow transition flex items-center gap-1.5">
+                    <button type="button" onclick="closeAddLeaderModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 font-bold">取消</button>
+                    <button type="submit" id="btnModalSubmit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow flex items-center gap-1.5">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
                         <span>儲存並同步調度後台</span>
                     </button>
@@ -1002,15 +666,13 @@
         </div>
     </div>
 
-    <!-- 頁尾 -->
     <footer class="bg-slate-900 text-slate-400 py-10 mt-20 border-t border-slate-800 text-center text-xs no-print">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="font-semibold text-slate-300 tracking-wider">何時旅遊 HORAZ SERVICE CO., LTD. • 國內線產品部 </p>
+            <p class="font-semibold text-slate-300 tracking-wider">何時旅遊 HORAZ SERVICE CO., LTD. • 國內線產品部</p>
             <p class="text-slate-500">2027 Tour Leader Compensation & Operational Guidelines • Connected to Dispatch Cloud</p>
         </div>
     </footer>
 
-    <!-- Firebase 雲端即時同步（直接與開團進度調度後台 dispatch_board_v1 串接） -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1036,7 +698,6 @@
         let dispatchDocRef = null;
         let isCloudReady = false;
 
-        // 全站防複製、防快捷鍵與防檢視原始碼保護
         document.addEventListener('keydown', function(e) {
             const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
             if (!isInput && (e.ctrlKey || e.metaKey) && ['c', 'x', 's', 'p', 'u', 'a'].includes(e.key.toLowerCase())) {
@@ -1130,6 +791,7 @@
             return {
                 ...item,
                 name: item.name || "",
+                nickname: item.nickname || "",
                 idNumber: (item.idCard || item.idNumber || "").trim().toUpperCase(),
                 idCard: (item.idCard || item.idNumber || "").trim().toUpperCase(),
                 currentLevel: (item.currentLevel || "C").toUpperCase(),
@@ -1161,7 +823,6 @@
                         LEADER_DATABASE = rawLeaders.map(mapLeaderMasterRecord);
                         DISPATCH_GROUPS = Array.isArray(d.groups) ? d.groups : [];
 
-                        // 若領隊或管理者已登入，即時刷新畫面與權限檢查
                         const activeRole = sessionStorage.getItem('horaz_dash_role');
                         if (activeRole === 'ADMIN') {
                             buildAdminDashboard();
@@ -1169,7 +830,6 @@
                             const activeId = (sessionStorage.getItem('horaz_dash_leader_id') || "").toUpperCase();
                             const matched = LEADER_DATABASE.find(l => l.idNumber === activeId);
                             if (!matched || matched.accessEnabled === false) {
-                                // 若主管在調度後台即時停用或移除該領隊，立即強制登出
                                 logoutDashboard();
                                 const errEl = document.getElementById('dashErrorMsg');
                                 const errTxt = document.getElementById('dashErrorMsgText');
@@ -1180,12 +840,10 @@
                             }
                         }
                     }
-                }, (err) => {
-                    console.error("Firestore snapshot error:", err);
+                }, () => {
                     updateCloudBadge('error', '雲端連線異常');
                 });
             } catch (e) {
-                console.error("Firebase init failed:", e);
                 updateCloudBadge('error', '雲端連線失敗');
             }
         }
@@ -1203,6 +861,7 @@
 
             const updatedFields = {
                 name: document.getElementById('modalName').value.trim(),
+                nickname: (document.getElementById('modalNickname')?.value || '').trim(),
                 idCard: idUpper,
                 idNumber: idUpper,
                 accessEnabled: document.getElementById('modalAccessEnabled').value === "true",
@@ -1269,8 +928,9 @@
             document.querySelectorAll('input[name="themeTag"]').forEach(cb => cb.checked = false);
 
             if (existingLeader) {
-                title.textContent = `編輯領隊：${existingLeader.name}`;
+                title.textContent = `編輯領隊：${existingLeader.name}${existingLeader.nickname ? `（${existingLeader.nickname}）` : ""}`;
                 document.getElementById('modalName').value = existingLeader.name || '';
+                if (document.getElementById('modalNickname')) document.getElementById('modalNickname').value = existingLeader.nickname || '';
                 document.getElementById('modalIdNumber').value = existingLeader.idNumber || '';
                 document.getElementById('modalIdNumber').readOnly = true;
                 document.getElementById('modalAccessEnabled').value = (existingLeader.accessEnabled !== false) ? "true" : "false";
@@ -1518,7 +1178,7 @@
             tbody.innerHTML = '';
 
             const filtered = LEADER_DATABASE.filter(l => {
-                const matchQuery = l.name.toUpperCase().includes(query) || l.idNumber.toUpperCase().includes(query);
+                const matchQuery = l.name.toUpperCase().includes(query) || (l.nickname || "").toUpperCase().includes(query) || l.idNumber.toUpperCase().includes(query);
                 const matchLevel = (levelFilter === 'ALL') || (l.currentLevel === levelFilter);
                 return matchQuery && matchLevel;
             });
@@ -1556,7 +1216,7 @@
                     </button>`;
 
                 tr.innerHTML = `
-                    <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">${l.name}</td>
+                    <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">${l.name}${l.nickname ? ` <span class="ml-1 px-1.5 py-0.2 rounded bg-purple-100 text-purple-800 text-[10px]">${l.nickname}</span>` : ''}</td>
                     <td class="p-3.5 whitespace-nowrap">${accessToggleBtn}</td>
                     <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">${l.idNumber.substring(0, 3)}****${l.idNumber.substring(7)}</td>
                     <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[11px] ${badgeColor}">${l.currentLevel} 級</span></td>
@@ -1596,7 +1256,7 @@
         };
 
         function buildLeaderView(l) {
-            document.getElementById('leaderCardName').textContent = l.name;
+            document.getElementById('leaderCardName').textContent = l.nickname ? `${l.name}（${l.nickname}）` : l.name;
             document.getElementById('leaderCardMaskedId').textContent = `身分證號：${l.idNumber.substring(0, 3)}****${l.idNumber.substring(7)}`;
 
             const badge = document.getElementById('leaderBadgeIcon');
@@ -1617,7 +1277,6 @@
                 fee.textContent = "NT$ 3,200 / 日";
             }
 
-            // 調度後台即時連動：自動找出團控表指派給此領隊的團體
             const tripsContainer = document.getElementById('leaderAssignedTripsContainer');
             const tripsBadge = document.getElementById('leaderAssignedTripsCountBadge');
             const cleanLeaderName = (l.name || "").replace(/[\s\u3000]/g, "");
@@ -1626,7 +1285,12 @@
                 if (g.isCancelled) return false;
                 if (g.departureDate && g.departureDate < todayStr) return false;
                 const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
-                return leadersArr.some(slot => String(slot || "").replace(/[\s\u3000]/g, "").includes(cleanLeaderName));
+                const confirmedArr = Array.isArray(g.leaderConfirmed) ? g.leaderConfirmed : [];
+                return leadersArr.some((slot, idx) => {
+                    const matched = String(slot || "").replace(/[\s\u3000]/g, "").includes(cleanLeaderName);
+                    const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
+                    return matched && isConf;
+                });
             }).sort((a, b) => (a.departureDate || "").localeCompare(b.departureDate || ""));
 
             if (tripsBadge) tripsBadge.textContent = `${assignedGroups.length} 團`;
@@ -1758,6 +1422,5 @@
         initModalCheckboxes();
         initFirebaseLeaderSync();
     </script>
-
 </body>
 </html>
