@@ -1418,6 +1418,59 @@
         async function processDirectAcceptFromUrlIfPresent() {
             if (hasProcessedDirectAccept) return;
             const params = new URLSearchParams(window.location.search);
+            const acceptVehicleGroupCode = (params.get("acceptVehicle") || "").trim().toUpperCase();
+            if (acceptVehicleGroupCode && isCloudReady && dispatchDocRef) {
+                hasProcessedDirectAccept = true;
+                const vSlotIdx = Math.max(0, parseInt(params.get("slot") || "0", 10) || 0);
+                const paramVehicleName = (params.get("vehicle") || "").trim();
+                const banner = document.getElementById("directAcceptBanner");
+                const titleEl = document.getElementById("directAcceptTitle");
+                const descEl = document.getElementById("directAcceptDesc");
+                try {
+                    const snap = await getDoc(dispatchDocRef);
+                    if (snap.exists()) {
+                        const docData = snap.data() || {};
+                        const groups = Array.isArray(docData.groups) ? [...docData.groups] : [];
+                        const gIdx = groups.findIndex(g => String(g.groupCode || "").trim().toUpperCase() === acceptVehicleGroupCode);
+                        if (gIdx >= 0) {
+                            const targetGroup = { ...groups[gIdx] };
+                            const vInqArr = Array.isArray(targetGroup.vehicleInquiries) ? [...targetGroup.vehicleInquiries] : [];
+                            const vConfArr = Array.isArray(targetGroup.vehicles) ? [...targetGroup.vehicles] : [];
+                            while (vConfArr.length <= vSlotIdx) vConfArr.push("");
+                            const vInqSlot = vInqArr[vSlotIdx] || null;
+                            const finalVehicleText = vInqSlot?.displayText || paramVehicleName || "已確認車行";
+                            vConfArr[vSlotIdx] = finalVehicleText;
+                            if (vInqArr[vSlotIdx]) vInqArr[vSlotIdx] = null;
+
+                            const now = new Date();
+                            const nowStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                            const logs = Array.isArray(targetGroup.memoLogs) ? [...targetGroup.memoLogs] : [];
+                            logs.push({
+                                id: "LOG_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+                                category: "車輛調度",
+                                content: `✅ 車行【${finalVehicleText}】已點擊專屬連結確認派車（第 ${vSlotIdx + 1} 車）`,
+                                operator: `${finalVehicleText}（線上確認）`,
+                                createdAt: nowStr
+                            });
+                            targetGroup.vehicles = vConfArr;
+                            targetGroup.vehicleInquiries = vInqArr;
+                            targetGroup.memoLogs = logs;
+                            groups[gIdx] = targetGroup;
+                            await setDoc(dispatchDocRef, { ...docData, groups, updatedAt: new Date().toISOString() });
+                            if (banner && titleEl && descEl) {
+                                banner.classList.remove("hidden");
+                                titleEl.textContent = `✅ 已成功確認派車（第 ${vSlotIdx + 1} 車）！`;
+                                descEl.innerHTML = `出團日期：<strong>${targetGroup.departureDate || "-"}</strong> ｜ 團體代碼：<strong>${targetGroup.groupCode}</strong> ｜ 車輛：<strong>${finalVehicleText}</strong><br>系統已即時回寫至產品部調度後台並更新為「已確認」。`;
+                            }
+                            window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error("Direct vehicle accept error:", err);
+                }
+            }
+
             const acceptGroupCode = (params.get("acceptGroup") || "").trim().toUpperCase();
             if (!acceptGroupCode || !isCloudReady || !dispatchDocRef) return;
 
