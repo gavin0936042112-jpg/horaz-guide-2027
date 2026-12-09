@@ -601,6 +601,20 @@
                     </div>
 
                     <div class="p-6 sm:p-8 space-y-6">
+                        <!-- 個人基本與撥款帳戶資料（領隊僅可唯讀檢視，需由產品部／卡卡更改） -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-address-card text-sky-600"></i>
+                                    <span>個人基本與撥款帳戶資料（唯讀檢視）</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">
+                                    🔒 如需修改請聯繫產品部／卡卡更改
+                                </span>
+                            </div>
+                            <div id="leaderReadOnlyProfileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+                        </div>
+
                         <div class="grid grid-cols-1 gap-3">
                             <div class="p-4 bg-purple-50/80 rounded-xl border border-purple-200 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -979,13 +993,29 @@
                             <label class="block font-bold text-slate-700 mb-1">聯絡電話 <span class="text-rose-600">*</span></label>
                             <input type="text" id="lssPhone" required placeholder="0912-345-678" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-mono font-bold">
                         </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">居住地（縣市區域） <span class="text-rose-600">*</span></label>
-                            <input type="text" id="lssResidence" required placeholder="例如：新北市三重區" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold text-slate-700 mb-1">居住地址 <span class="text-rose-600">*</span></label>
+                            <input type="text" id="lssResidence" required placeholder="請輸入完整居住地址" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
                         </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block font-bold text-slate-700 mb-1">出生年月日 <span class="text-rose-600">*</span></label>
                             <input type="date" id="lssBirthday" required class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-indigo-900 mb-1">衣服尺寸 <span class="text-rose-600">*</span></label>
+                            <select id="lssShirtSize" required class="w-full px-3 py-2.5 bg-indigo-50/40 focus:bg-white border border-indigo-300 rounded-xl font-bold">
+                                <option value="">-- 請選擇衣服尺寸 --</option>
+                                <option value="XS">XS</option>
+                                <option value="S">S</option>
+                                <option value="M">M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                                <option value="2XL">2XL</option>
+                                <option value="3XL">3XL</option>
+                                <option value="4XL">4XL</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -1120,7 +1150,7 @@
                         <input type="text" id="modalPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">居住地</label>
+                        <label class="block font-bold text-slate-700 mb-1">居住地址</label>
                         <input type="text" id="modalResidence" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
                     </div>
                     <div>
@@ -1478,6 +1508,7 @@
                     document.getElementById("lssIdCard").value = matched.idNumber || "";
                     document.getElementById("lssPhone").value = matched.phone || "";
                     document.getElementById("lssResidence").value = matched.residence || "";
+                    document.getElementById("lssShirtSize").value = (matched.shirtSize || "").toUpperCase();
                     document.getElementById("lssBirthday").value = matched.birthday || "";
                     document.getElementById("lssBankName").value = matched.bankName || "";
                     document.getElementById("lssBankBranch").value = matched.bankBranch || "";
@@ -1489,7 +1520,8 @@
                     if (!matched.nickname) missingLabels.push("領隊綽號");
                     if (!matched.idNumber) missingLabels.push("身分證字號");
                     if (!matched.phone) missingLabels.push("聯絡電話");
-                    if (!matched.residence) missingLabels.push("居住地");
+                    if (!matched.residence) missingLabels.push("居住地址");
+                    if (!matched.shirtSize) missingLabels.push("衣服尺寸");
                     if (!matched.birthday) missingLabels.push("出生年月日");
                     if (!matched.bankName) missingLabels.push("銀行名稱");
                     if (!matched.bankBranch) missingLabels.push("分行名稱");
@@ -1532,6 +1564,7 @@
                 idNumber: document.getElementById("lssIdCard").value.replace(/\s+/g, "").toUpperCase(),
                 phone: document.getElementById("lssPhone").value.trim(),
                 residence: document.getElementById("lssResidence").value.trim(),
+                shirtSize: document.getElementById("lssShirtSize").value.trim().toUpperCase(),
                 birthday: document.getElementById("lssBirthday").value.trim(),
                 bankName: document.getElementById("lssBankName").value.trim(),
                 bankBranch: document.getElementById("lssBankBranch").value.trim(),
@@ -1544,7 +1577,8 @@
                 ["領隊綽號", payload.nickname],
                 ["身分證字號", payload.idCard],
                 ["聯絡電話", payload.phone],
-                ["居住地", payload.residence],
+                ["居住地址", payload.residence],
+                ["衣服尺寸", payload.shirtSize],
                 ["出生年月日", payload.birthday],
                 ["銀行名稱", payload.bankName],
                 ["分行名稱", payload.bankBranch],
@@ -2461,6 +2495,31 @@
                         </div>`;
                     }).join('');
                 }
+            }
+
+            const profileGrid = document.getElementById('leaderReadOnlyProfileGrid');
+            if (profileGrid) {
+                const profileItems = [
+                    { label: "領隊姓名", value: l.name || "未填寫" },
+                    { label: "領隊綽號", value: l.nickname || "未填寫" },
+                    { label: "身分證字號", value: l.idNumber || "未填寫" },
+                    { label: "聯絡電話", value: l.phone || "未填寫" },
+                    { label: "居住地址", value: l.residence || "未填寫" },
+                    { label: "衣服尺寸", value: l.shirtSize || "未填寫" },
+                    { label: "出生年月日", value: l.birthday ? formatToSlashDate(l.birthday) : "未填寫" },
+                    { label: "銀行名稱", value: l.bankName || "未填寫" },
+                    { label: "分行名稱", value: l.bankBranch || "未填寫" },
+                    { label: "帳戶戶名", value: l.accountName || "未填寫" },
+                    { label: "銀行帳號", value: l.accountNumber || "未填寫" }
+                ];
+                profileGrid.innerHTML = profileItems.map(it => {
+                    const isMissing = !it.value || it.value === "未填寫";
+                    return `
+                    <div class="bg-white rounded-lg border ${isMissing ? 'border-amber-200' : 'border-slate-200'} px-3 py-2">
+                        <div class="text-[10px] font-bold text-slate-400">${it.label}</div>
+                        <div class="font-bold ${isMissing ? 'text-amber-700' : 'text-slate-900'} font-mono break-all mt-0.5">${it.value}</div>
+                    </div>`;
+                }).join('');
             }
 
             document.getElementById('leaderCardPassedDate').textContent = formatToSlashDate(l.passedDate);
