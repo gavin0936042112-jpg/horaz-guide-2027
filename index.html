@@ -594,9 +594,16 @@
                                 <p class="text-xs text-slate-300 font-mono mt-1" id="leaderCardMaskedId">身分證字號</p>
                             </div>
                         </div>
-                        <div class="text-center sm:text-right">
-                            <span class="text-xs text-slate-300 block">目前適用出團日費</span>
-                            <span class="text-2xl font-black text-amber-400" id="leaderCardFee">NT$ 4,500 / 日</span>
+                        <div class="flex flex-col items-center sm:items-end gap-2">
+                            <button type="button" onclick="openLeaderProfileModal()"
+                                    class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-black transition flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-address-card text-amber-300"></i>
+                                <span>領隊基本資料</span>
+                            </button>
+                            <div class="text-center sm:text-right">
+                                <span class="text-xs text-slate-300 block">目前適用出團日費</span>
+                                <span class="text-2xl font-black text-amber-400" id="leaderCardFee">NT$ 4,500 / 日</span>
+                            </div>
                         </div>
                     </div>
 
@@ -632,20 +639,6 @@
                                 <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
                             </div>
                             <div id="leaderPersonalCalendarGrid" class="grid grid-cols-7 gap-1.5 text-xs"></div>
-                        </div>
-
-                        <!-- 個人基本與撥款帳戶資料（領隊僅可唯讀檢視，需由產品部／卡卡更改） -->
-                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-address-card text-sky-600"></i>
-                                    <span>個人基本與撥款帳戶資料（唯讀檢視）</span>
-                                </span>
-                                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">
-                                    🔒 如需修改請聯繫產品部／卡卡更改
-                                </span>
-                            </div>
-                            <div id="leaderReadOnlyProfileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
                         </div>
 
                         <div class="grid grid-cols-1 gap-3">
@@ -1089,6 +1082,34 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+
+    <!-- 領隊基本與撥款帳戶資料彈跳視窗（唯讀檢視） -->
+    <div id="leaderProfilePopupModal" style="display: none;" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden my-6 text-xs">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-address-card text-amber-400 text-base"></i>
+                    <h3 class="text-base font-black text-white">領隊基本與撥款帳戶資料（唯讀檢視）</h3>
+                </div>
+                <button type="button" onclick="closeLeaderProfileModal()" class="text-slate-300 hover:text-white text-lg p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
+                    <span>此資料僅供檢視</span>
+                    <span>🔒 如需修改請聯繫產品部／卡卡更改</span>
+                </div>
+                <div id="leaderReadOnlyProfileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+                <div class="pt-3 border-t border-slate-200 flex justify-end">
+                    <button type="button" onclick="closeLeaderProfileModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+                        關閉視窗
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2253,6 +2274,16 @@
             }
         };
 
+        window.openLeaderProfileModal = function() {
+            const modal = document.getElementById('leaderProfilePopupModal');
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeLeaderProfileModal = function() {
+            const modal = document.getElementById('leaderProfilePopupModal');
+            if (modal) modal.style.display = 'none';
+        };
+
         window.openLeaderEarningsHistoryModal = function() {
             const l = currentViewingLeaderRecord;
             if (!l) return;
@@ -2434,13 +2465,13 @@
 
                 if (confirmed.length > 0) {
                     boxCls = "border-purple-400 bg-purple-50/90 cursor-not-allowed";
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-purple-700 text-white font-black text-[10px]">🔒 已同意派團</span>`;
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-purple-700 text-white font-black text-[10px]">🔒 已同意</span>`;
                 } else if (inquiries.length > 0) {
                     boxCls = "border-orange-400 bg-orange-50/90 cursor-not-allowed";
                     statusBadge = `<span class="px-1.5 py-0.5 rounded bg-orange-500 text-white font-black text-[10px]">🔒 徵詢中</span>`;
                 } else if (isMarkedX) {
                     boxCls = "border-rose-400 bg-rose-50/90 hover:bg-rose-100/70";
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[10px]">❌ 畫 X</span>`;
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[10px]">❌ 不排團</span>`;
                 }
 
                 const tripTitles = [...confirmed, ...inquiries]
@@ -2455,7 +2486,7 @@
                         ${statusBadge}
                     </div>
                     <div class="text-[10px] font-bold text-slate-700 line-clamp-2 leading-tight mt-1">
-                        ${tripTitles ? tripTitles : (isMarkedX ? "已標記不可派團（再點取消 X）" : "")}
+                        ${tripTitles ? tripTitles : (isMarkedX ? "已標記不排團（再點取消）" : "")}
                     </div>
                 </button>`);
             }
