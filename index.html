@@ -140,35 +140,6 @@
         </div>
     </header>
 
-    <!-- 車行專屬確認獨立畫面（僅在 ?acceptVehicle= 網址進入時顯示，不顯示領隊分級／手冊內容） -->
-    <div id="vehicleConfirmStandaloneView" class="hidden max-w-2xl mx-auto px-4 sm:px-6 py-12">
-        <div class="bg-white rounded-3xl border-2 border-emerald-300 shadow-xl overflow-hidden">
-            <div class="px-6 py-5 bg-gradient-to-r from-slate-900 to-emerald-950 text-white flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center text-xl font-black shadow">
-                    <i class="fa-solid fa-bus"></i>
-                </div>
-                <div>
-                    <div class="text-[11px] font-bold text-emerald-300 tracking-wider uppercase">HORAZ VEHICLE DISPATCH CONFIRMATION</div>
-                    <h2 class="text-lg sm:text-xl font-black text-white">何時旅遊 車輛派車確認回覆</h2>
-                </div>
-            </div>
-            <div class="p-6 sm:p-8 space-y-5 text-xs sm:text-sm">
-                <div id="vcStatusBox" class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 space-y-2.5">
-                    <div class="flex items-center gap-2 text-base font-black text-emerald-950" id="vcStatusTitle">
-                        <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i>
-                        <span>正在為您確認派車資訊...</span>
-                    </div>
-                    <div class="text-slate-700 leading-relaxed space-y-1.5" id="vcDetailLines">
-                        <div>請稍候，系統正在同步更新至產品部調度後台。</div>
-                    </div>
-                </div>
-                <div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-4 border border-slate-200 leading-relaxed">
-                    若您已完成確認，可直接關閉此視窗；若行程或車輛安排有任何需要調整，請直接與負責團控聯繫。
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- 專屬連結一鍵同意接團即時確認通知橫幅 -->
     <div id="directAcceptBanner" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-4 no-print">
         <div id="directAcceptBannerBox" class="rounded-2xl border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1450,19 +1421,11 @@
             const acceptVehicleGroupCode = (params.get("acceptVehicle") || "").trim().toUpperCase();
             if (acceptVehicleGroupCode && isCloudReady && dispatchDocRef) {
                 hasProcessedDirectAccept = true;
-                document.getElementById("tabContentLevels")?.classList.add("hidden");
-                document.getElementById("tabContentDashboard")?.classList.add("hidden");
-                document.getElementById("directAcceptBanner")?.classList.add("hidden");
-                const vcView = document.getElementById("vehicleConfirmStandaloneView");
-                const vcTitle = document.getElementById("vcStatusTitle");
-                const vcLines = document.getElementById("vcDetailLines");
-                const vcBox = document.getElementById("vcStatusBox");
-                if (vcView) vcView.classList.remove("hidden");
-                const navTabsEl = document.querySelector("header .flex.items-center.bg-slate-800");
-                if (navTabsEl) navTabsEl.classList.add("hidden");
-
                 const vSlotIdx = Math.max(0, parseInt(params.get("slot") || "0", 10) || 0);
                 const paramVehicleName = (params.get("vehicle") || "").trim();
+                const banner = document.getElementById("directAcceptBanner");
+                const titleEl = document.getElementById("directAcceptTitle");
+                const descEl = document.getElementById("directAcceptDesc");
                 try {
                     const snap = await getDoc(dispatchDocRef);
                     if (snap.exists()) {
@@ -1476,7 +1439,6 @@
                             while (vConfArr.length <= vSlotIdx) vConfArr.push("");
                             const vInqSlot = vInqArr[vSlotIdx] || null;
                             const finalVehicleText = vInqSlot?.displayText || paramVehicleName || "已確認車行";
-                            const schedText = vInqSlot?.dailySchedule || (Array.isArray(targetGroup.vehicleSchedules) ? targetGroup.vehicleSchedules[vSlotIdx] : "") || "";
                             vConfArr[vSlotIdx] = finalVehicleText;
                             if (vInqArr[vSlotIdx]) vInqArr[vSlotIdx] = null;
 
@@ -1495,35 +1457,18 @@
                             targetGroup.memoLogs = logs;
                             groups[gIdx] = targetGroup;
                             await setDoc(dispatchDocRef, { ...docData, groups, updatedAt: new Date().toISOString() });
-                            if (vcTitle && vcLines) {
-                                vcTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i><span>已成功確認派車（第 ${vSlotIdx + 1} 車）！</span>`;
-                                vcLines.innerHTML = `
-                                    <div><strong>出團日期：</strong>${targetGroup.departureDate || "-"}</div>
-                                    <div><strong>團體代碼：</strong><span class="font-mono">${targetGroup.groupCode}</span></div>
-                                    <div><strong>行程名稱：</strong>${targetGroup.tourName || "-"}</div>
-                                    <div><strong>確認車輛：</strong>${finalVehicleText}</div>
-                                    ${schedText ? `<div><strong>每日行程：</strong>${schedText}</div>` : ""}
-                                    <div class="pt-1 text-emerald-800 font-bold">✓ 已即時回寫至產品部調度後台並更新為「已確認」。</div>
-                                `;
+                            if (banner && titleEl && descEl) {
+                                banner.classList.remove("hidden");
+                                titleEl.textContent = `✅ 已成功確認派車（第 ${vSlotIdx + 1} 車）！`;
+                                descEl.innerHTML = `出團日期：<strong>${targetGroup.departureDate || "-"}</strong> ｜ 團體代碼：<strong>${targetGroup.groupCode}</strong> ｜ 車輛：<strong>${finalVehicleText}</strong><br>系統已即時回寫至產品部調度後台並更新為「已確認」。`;
                             }
                             window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
                             return;
                         }
                     }
-                    if (vcBox && vcTitle && vcLines) {
-                        vcBox.className = "rounded-2xl border border-amber-300 bg-amber-50 p-5 space-y-2";
-                        vcTitle.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i><span>找不到對應的派車單</span>`;
-                        vcLines.innerHTML = `<div>團體代碼 <strong>${acceptVehicleGroupCode}</strong> 可能已異動或尚未同步，請直接聯繫負責團控確認。</div>`;
-                    }
                 } catch (err) {
                     console.error("Direct vehicle accept error:", err);
-                    if (vcBox && vcTitle && vcLines) {
-                        vcBox.className = "rounded-2xl border border-rose-300 bg-rose-50 p-5 space-y-2";
-                        vcTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i><span>確認時發生網路異常</span>`;
-                        vcLines.innerHTML = `<div>請稍後重新整理此頁面，或直接聯繫負責團控確認。</div>`;
-                    }
                 }
-                return;
             }
 
             const acceptGroupCode = (params.get("acceptGroup") || "").trim().toUpperCase();
