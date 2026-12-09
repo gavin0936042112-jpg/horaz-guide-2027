@@ -601,6 +601,39 @@
                     </div>
 
                     <div class="p-6 sm:p-8 space-y-6">
+                        <!-- 領隊個人雙向派團行事曆（畫 X 標記不可接團 ＋ 顯示徵詢中與已同意派團） -->
+                        <div class="p-4 bg-white rounded-xl border border-purple-200 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-calendar-days text-purple-600"></i>
+                                        <span>個人派團行事曆（雙向同步）</span>
+                                    </h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        點選日期可畫 <strong>X</strong>（不可接團）；「<strong>已同意派團</strong>」與「<strong>徵詢中</strong>」日期已鎖定不可自行畫 X，如需異動請聯繫團控。
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="shiftLeaderPersonalCalendarMonth(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">
+                                        <i class="fa-solid fa-chevron-left"></i> 上月
+                                    </button>
+                                    <span id="leaderCalMonthLabel" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-black">--</span>
+                                    <button type="button" onclick="shiftLeaderPersonalCalendarMonth(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">
+                                        下月 <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="leaderCalLockNotice" class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
+                                💡 提示：若某日已有「徵詢中」或「已同意派團」排程，系統會自動鎖定禁止自行畫 X，請直接聯繫負責團控協調。
+                            </div>
+
+                            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-black text-slate-500 pb-1 border-b border-slate-100">
+                                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                            </div>
+                            <div id="leaderPersonalCalendarGrid" class="grid grid-cols-7 gap-1.5 text-xs"></div>
+                        </div>
+
                         <!-- 個人基本與撥款帳戶資料（領隊僅可唯讀檢視，需由產品部／卡卡更改） -->
                         <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2302,6 +2335,195 @@
             document.getElementById('leaderEarningsHistoryModal').style.display = 'none';
         };
 
+        let leaderCalYear = new Date().getFullYear();
+        let leaderCalMonth = new Date().getMonth() + 1;
+
+        window.shiftLeaderPersonalCalendarMonth = function(delta) {
+            leaderCalMonth += delta;
+            if (leaderCalMonth < 1) {
+                leaderCalMonth = 12;
+                leaderCalYear -= 1;
+            } else if (leaderCalMonth > 12) {
+                leaderCalMonth = 1;
+                leaderCalYear += 1;
+            }
+            if (currentViewingLeaderRecord) {
+                renderLeaderPersonalCalendar(currentViewingLeaderRecord);
+            }
+        };
+
+        function getLeaderUnavailableDatesForUser(l) {
+            const map = (fullDispatchDocData && typeof fullDispatchDocData.leaderUnavailableDates === 'object')
+                ? fullDispatchDocData.leaderUnavailableDates
+                : {};
+            const keys = [l?.id, l?.idCard, l?.idNumber, l?.name].filter(Boolean);
+            const primaryKey = l?.id || l?.idNumber || l?.name || "";
+            const set = new Set();
+            keys.forEach(k => {
+                const arr = map[k];
+                if (Array.isArray(arr)) arr.forEach(d => { if (d) set.add(String(d).slice(0, 10)); });
+            });
+            return { primaryKey, set };
+        }
+
+        function getLeaderDayTripEvents(l, ymd) {
+            const cleanName = String(l?.name || "").replace(/[\s\u3000]/g, "");
+            const cleanId = String(l?.idNumber || l?.idCard || "").trim().toUpperCase();
+            const targetDate = new Date(ymd + "T00:00:00");
+            const confirmed = [];
+            const inquiries = [];
+
+            (DISPATCH_GROUPS || []).forEach(g => {
+                if (g.isCancelled) return;
+                const days = parseTourDaysCount(g);
+                const m = String(g.departureDate || "").trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+                if (!m) return;
+                const startDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+                const endDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + Math.max(1, days) - 1);
+                if (isNaN(targetDate.getTime()) || targetDate < startDate || targetDate > endDate) return;
+
+                const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
+                const confirmedArr = Array.isArray(g.leaderConfirmed) ? g.leaderConfirmed : [];
+                leadersArr.forEach((slot, idx) => {
+                    const matched = slot && String(slot).replace(/[\s\u3000]/g, "").includes(cleanName);
+                    const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
+                    if (matched && isConf) {
+                        confirmed.push(g);
+                    }
+                });
+
+                const inqArr = Array.isArray(g.leaderInquiries) ? g.leaderInquiries : [];
+                inqArr.forEach(inq => {
+                    if (!inq) return;
+                    const matchId = cleanId && inq.leaderIdCard && String(inq.leaderIdCard).trim().toUpperCase() === cleanId;
+                    const matchName = cleanName && String(inq.leaderName || inq.displayText || "").replace(/[\s\u3000]/g, "").includes(cleanName);
+                    if (matchId || matchName) {
+                        inquiries.push(g);
+                    }
+                });
+            });
+
+            return { confirmed, inquiries };
+        }
+
+        function renderLeaderPersonalCalendar(l) {
+            const lbl = document.getElementById("leaderCalMonthLabel");
+            const grid = document.getElementById("leaderPersonalCalendarGrid");
+            if (!grid || !l) return;
+
+            if (lbl) lbl.textContent = `${leaderCalYear} / ${String(leaderCalMonth).padStart(2, "0")}`;
+
+            const { set: unavailSet } = getLeaderUnavailableDatesForUser(l);
+            const firstDay = new Date(leaderCalYear, leaderCalMonth - 1, 1);
+            const startWeekday = firstDay.getDay();
+            const daysInMonth = new Date(leaderCalYear, leaderCalMonth, 0).getDate();
+
+            const cells = [];
+            for (let i = 0; i < startWeekday; i++) {
+                cells.push(`<div class="min-h-[84px] rounded-xl bg-slate-50/50 border border-slate-100"></div>`);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const ymd = `${leaderCalYear}-${String(leaderCalMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const { confirmed, inquiries } = getLeaderDayTripEvents(l, ymd);
+                const isLockedByDispatch = confirmed.length > 0 || inquiries.length > 0;
+                const isMarkedX = !isLockedByDispatch && unavailSet.has(ymd);
+
+                let boxCls = "border-slate-200 bg-white hover:border-purple-300";
+                let statusBadge = `<span class="text-[10px] text-slate-400 font-semibold">可接團</span>`;
+
+                if (confirmed.length > 0) {
+                    boxCls = "border-purple-400 bg-purple-50/90 cursor-not-allowed";
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-purple-700 text-white font-black text-[10px]">🔒 已同意派團</span>`;
+                } else if (inquiries.length > 0) {
+                    boxCls = "border-orange-400 bg-orange-50/90 cursor-not-allowed";
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-orange-500 text-white font-black text-[10px]">🔒 徵詢中</span>`;
+                } else if (isMarkedX) {
+                    boxCls = "border-rose-400 bg-rose-50/90 hover:bg-rose-100/70";
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[10px]">❌ 畫 X</span>`;
+                }
+
+                const tripTitles = [...confirmed, ...inquiries]
+                    .map(g => `${g.groupCode || ""} ${g.tourName || ""}`.trim())
+                    .join("、");
+
+                cells.push(`
+                <button type="button" onclick="handleLeaderCalendarDateClick('${ymd}')"
+                        class="min-h-[84px] rounded-xl border ${boxCls} p-1.5 text-left flex flex-col justify-between transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="font-mono font-black text-slate-900 text-xs">${day}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="text-[10px] font-bold text-slate-700 line-clamp-2 leading-tight mt-1">
+                        ${tripTitles ? tripTitles : (isMarkedX ? "已標記不可派團（再點取消 X）" : "")}
+                    </div>
+                </button>`);
+            }
+
+            grid.innerHTML = cells.join("");
+        }
+
+        window.handleLeaderCalendarDateClick = async function(ymd) {
+            const l = currentViewingLeaderRecord;
+            if (!l) return;
+
+            const { confirmed, inquiries } = getLeaderDayTripEvents(l, ymd);
+            const noticeEl = document.getElementById("leaderCalLockNotice");
+
+            if (confirmed.length > 0 || inquiries.length > 0) {
+                const stateLabel = confirmed.length > 0 ? "已同意派團" : "徵詢中";
+                const msg = `🔒 ${ymd} 目前狀態為「${stateLabel}」，已鎖定不可自行畫 X；如需異動請聯繫負責團控。`;
+                if (noticeEl) {
+                    noticeEl.className = "p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-[11px] font-black text-rose-800";
+                    noticeEl.textContent = msg;
+                }
+                alert(msg);
+                return;
+            }
+
+            if (!isCloudReady || !dispatchDocRef) {
+                alert("雲端資料庫尚未連線完成，請稍候再試。");
+                return;
+            }
+
+            try {
+                const snap = await getDoc(dispatchDocRef);
+                const docData = snap.exists() ? (snap.data() || {}) : (fullDispatchDocData || {});
+                const unavailMap = (docData.leaderUnavailableDates && typeof docData.leaderUnavailableDates === "object")
+                    ? { ...docData.leaderUnavailableDates }
+                    : {};
+                const key = l.id || l.idNumber || l.name;
+                const curList = Array.isArray(unavailMap[key]) ? [...unavailMap[key]] : [];
+                const idx = curList.indexOf(ymd);
+                let nextStateMsg = "";
+                if (idx >= 0) {
+                    curList.splice(idx, 1);
+                    nextStateMsg = `✓ 已取消 ${ymd} 的「X」標記，恢復為可接團狀態。`;
+                } else {
+                    curList.push(ymd);
+                    curList.sort();
+                    nextStateMsg = `❌ 已於 ${ymd} 畫上「X」（不可派團），並即時同步至調度後台行事曆。`;
+                }
+                unavailMap[key] = curList;
+
+                await setDoc(dispatchDocRef, {
+                    ...docData,
+                    leaderUnavailableDates: unavailMap,
+                    updatedAt: new Date().toISOString()
+                });
+
+                fullDispatchDocData = { ...docData, leaderUnavailableDates: unavailMap };
+                renderLeaderPersonalCalendar(l);
+                if (noticeEl) {
+                    noticeEl.className = "p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] font-bold text-emerald-900";
+                    noticeEl.textContent = nextStateMsg;
+                }
+            } catch (err) {
+                console.error("Toggle leader X date error:", err);
+                alert("更新行事曆時發生網路異常，請稍後再試。");
+            }
+        };
+
         function buildLeaderView(l) {
             document.getElementById('leaderCardName').textContent = l.nickname ? `${l.name}（${l.nickname}）` : l.name;
             document.getElementById('leaderCardMaskedId').textContent = `身分證號：${l.idNumber.substring(0, 3)}****${l.idNumber.substring(7)}`;
@@ -2522,6 +2744,7 @@
                 }).join('');
             }
 
+            renderLeaderPersonalCalendar(l);
             document.getElementById('leaderCardPassedDate').textContent = formatToSlashDate(l.passedDate);
             document.getElementById('leaderCardNextDate').textContent = formatToSlashDate(l.nextAssessmentDate);
             document.getElementById('leaderMetricStability').textContent = l.stability;
