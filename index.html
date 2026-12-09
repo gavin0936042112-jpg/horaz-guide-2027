@@ -602,14 +602,34 @@
 
                     <div class="p-6 sm:p-8 space-y-6">
                         <div class="grid grid-cols-1 gap-3">
-                            <div class="p-4 bg-purple-50/80 rounded-xl border border-purple-200 space-y-2.5">
-                                <div class="flex items-center justify-between">
+                            <div class="p-4 bg-purple-50/80 rounded-xl border border-purple-200 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="text-xs font-black text-purple-950 flex items-center gap-1.5">
                                         <i class="fa-solid fa-circle-check text-purple-600"></i>
                                         <span>✅ 已確認派定團次（調度後台即時同步）</span>
                                     </span>
-                                    <span id="leaderAssignedTripsCountBadge" class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-bold">0 團</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" id="togglePastTripsBtn" onclick="toggleHidePastLeaderTrips()"
+                                                class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">
+                                            <span id="togglePastTripsBtnLabel">🙈 隱藏已出過團次</span>
+                                        </button>
+                                        <button type="button" onclick="openLeaderEarningsHistoryModal()"
+                                                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-black transition">
+                                            📊 查看過去與未來全部月份
+                                        </button>
+                                        <span id="leaderAssignedTripsCountBadge" class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-bold">0 團</span>
+                                    </div>
                                 </div>
+
+                                <!-- 前一個月／本月／後一個月 總計三個月出團數／天數／預計可領金額 -->
+                                <div class="bg-white rounded-xl border border-purple-200 p-3 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                        <span class="font-black text-purple-950">近三個月（上月／本月／下月）已確認派定統計</span>
+                                        <span id="leaderThreeMonthRangeLabel" class="font-mono text-slate-500 font-bold">--</span>
+                                    </div>
+                                    <div id="leaderThreeMonthSummaryGrid" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs"></div>
+                                </div>
+
                                 <div id="leaderAssignedTripsContainer" class="space-y-2 text-xs"></div>
                             </div>
 
@@ -902,6 +922,40 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 領隊全部過往與未來月份出團數／天數／預計領取金額統計彈窗 -->
+    <div id="leaderEarningsHistoryModal" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[86vh] flex flex-col border border-slate-200 overflow-hidden text-xs">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 class="text-base font-black flex items-center gap-2">
+                        <i class="fa-solid fa-sack-dollar text-amber-400"></i>
+                        <span id="leaderEarningsModalTitle">全部月份出團數／天數／預計領取金額明細</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-300 mt-0.5" id="leaderEarningsModalSub">依已確認派定團次與目前職級日費計算（不含誤餐、車資或回團影片津貼）</p>
+                </div>
+                <button type="button" onclick="closeLeaderEarningsHistoryModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="overflow-auto flex-1">
+                <table class="w-full text-left border-collapse min-w-[540px] text-xs">
+                    <thead class="sticky top-0 bg-slate-100 border-b border-slate-300 text-slate-800 font-black whitespace-nowrap">
+                        <tr>
+                            <th class="py-3 px-4">出團月份</th>
+                            <th class="py-3 px-4 text-right">出團數</th>
+                            <th class="py-3 px-4 text-right">出團天數</th>
+                            <th class="py-3 px-4 text-right">適用日費</th>
+                            <th class="py-3 px-4 text-right text-amber-900 bg-amber-50/70">預計可領金額</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderEarningsHistoryTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    <tfoot id="leaderEarningsHistoryTfoot" class="sticky bottom-0 bg-slate-900 text-white font-black whitespace-nowrap"></tfoot>
+                </table>
             </div>
         </div>
     </div>
@@ -1706,6 +1760,123 @@
             if (leader) openAddLeaderModal(leader);
         };
 
+        let hidePastLeaderTrips = true;
+        let currentViewingLeaderRecord = null;
+
+        function getDailyFeeByLevel(level) {
+            const lvl = String(level || "C").toUpperCase();
+            if (lvl === "S") return 4500;
+            if (lvl === "A") return 4000;
+            if (lvl === "B") return 3500;
+            return 3200;
+        }
+
+        function parseTourDaysCount(group) {
+            const name = String(group?.tourName || "");
+            const cnMap = { "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+            const m = name.match(/([一二兩三四五六七八九1-9])\s*[日天]/);
+            if (m && m[1]) {
+                const d = cnMap[m[1]] || parseInt(m[1], 10);
+                if (d >= 1 && d <= 9) return d;
+            }
+            const code = String(group?.groupCode || "").toUpperCase();
+            const codeDayMatch = code.match(/^[A-Z]{2,6}([1-9])[A-Z]\d{6}/);
+            if (codeDayMatch && codeDayMatch[1]) {
+                const d = parseInt(codeDayMatch[1], 10);
+                if (d >= 1 && d <= 9) return d;
+            }
+            return 1;
+        }
+
+        window.toggleHidePastLeaderTrips = function() {
+            hidePastLeaderTrips = !hidePastLeaderTrips;
+            if (currentViewingLeaderRecord) {
+                buildLeaderView(currentViewingLeaderRecord);
+            }
+        };
+
+        window.openLeaderEarningsHistoryModal = function() {
+            const l = currentViewingLeaderRecord;
+            if (!l) return;
+            const cleanLeaderName = (l.name || "").replace(/[\s\u3000]/g, "");
+            const dailyFee = getDailyFeeByLevel(l.currentLevel);
+
+            const confirmedGroups = (DISPATCH_GROUPS || []).filter(g => {
+                if (g.isCancelled) return false;
+                const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
+                const confirmedArr = Array.isArray(g.leaderConfirmed) ? g.leaderConfirmed : [];
+                return leadersArr.some((slot, idx) => {
+                    const matched = String(slot || "").replace(/[\s\u3000]/g, "").includes(cleanLeaderName);
+                    const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
+                    return matched && isConf;
+                });
+            });
+
+            const monthMap = new Map();
+            confirmedGroups.forEach(g => {
+                const ym = String(g.departureDate || "").trim().slice(0, 7);
+                if (!/^\d{4}-\d{2}$/.test(ym)) return;
+                if (!monthMap.has(ym)) {
+                    monthMap.set(ym, { ym, tours: 0, days: 0, pay: 0 });
+                }
+                const rec = monthMap.get(ym);
+                const d = parseTourDaysCount(g);
+                rec.tours += 1;
+                rec.days += d;
+                rec.pay += d * dailyFee;
+            });
+
+            const sorted = Array.from(monthMap.values()).sort((a, b) => a.ym.localeCompare(b.ym));
+            const nowObj = new Date();
+            const curYm = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`;
+
+            document.getElementById('leaderEarningsModalTitle').textContent = `${l.name}｜全部過往與未來月份出團統計`;
+            document.getElementById('leaderEarningsModalSub').textContent = `目前職級 ${l.currentLevel} 級（日費 NT$ ${dailyFee.toLocaleString()} / 天），依已確認派定團次彙整`;
+
+            const tbody = document.getElementById('leaderEarningsHistoryTbody');
+            const tfoot = document.getElementById('leaderEarningsHistoryTfoot');
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">目前尚無已確認派定團次的月份紀錄。</td></tr>`;
+                tfoot.innerHTML = "";
+            } else {
+                let sumTours = 0, sumDays = 0, sumPay = 0;
+                tbody.innerHTML = sorted.map(m => {
+                    sumTours += m.tours;
+                    sumDays += m.days;
+                    sumPay += m.pay;
+                    const tag = m.ym === curYm
+                        ? `<span class="ml-1.5 px-1.5 py-0.2 rounded bg-purple-600 text-white text-[10px] font-black">本月</span>`
+                        : m.ym < curYm
+                            ? `<span class="ml-1.5 px-1.5 py-0.2 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">過去</span>`
+                            : `<span class="ml-1.5 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">未來</span>`;
+                    return `
+                    <tr class="hover:bg-slate-50 whitespace-nowrap">
+                        <td class="py-3 px-4 font-mono font-black text-slate-900">${m.ym.replace("-", "/")} ${tag}</td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-800">${m.tours} 團</td>
+                        <td class="py-3 px-4 text-right font-bold text-sky-800">${m.days} 天</td>
+                        <td class="py-3 px-4 text-right font-mono text-slate-600">NT$ ${dailyFee.toLocaleString()}</td>
+                        <td class="py-3 px-4 text-right font-black text-amber-800 bg-amber-50/40">NT$ ${m.pay.toLocaleString()}</td>
+                    </tr>`;
+                }).join('');
+
+                tfoot.innerHTML = `
+                    <tr>
+                        <td class="py-3 px-4">總計（${sorted.length} 個月）</td>
+                        <td class="py-3 px-4 text-right text-purple-200">${sumTours} 團</td>
+                        <td class="py-3 px-4 text-right text-sky-300">${sumDays} 天</td>
+                        <td class="py-3 px-4 text-right">-</td>
+                        <td class="py-3 px-4 text-right text-amber-300">NT$ ${sumPay.toLocaleString()}</td>
+                    </tr>`;
+            }
+
+            document.getElementById('leaderEarningsHistoryModal').style.display = 'flex';
+        };
+
+        window.closeLeaderEarningsHistoryModal = function() {
+            document.getElementById('leaderEarningsHistoryModal').style.display = 'none';
+        };
+
         function buildLeaderView(l) {
             document.getElementById('leaderCardName').textContent = l.nickname ? `${l.name}（${l.nickname}）` : l.name;
             document.getElementById('leaderCardMaskedId').textContent = `身分證號：${l.idNumber.substring(0, 3)}****${l.idNumber.substring(7)}`;
@@ -1728,13 +1899,17 @@
                 fee.textContent = "NT$ 3,200 / 日";
             }
 
+            currentViewingLeaderRecord = l;
             const tripsContainer = document.getElementById('leaderAssignedTripsContainer');
             const tripsBadge = document.getElementById('leaderAssignedTripsCountBadge');
             const cleanLeaderName = (l.name || "").replace(/[\s\u3000]/g, "");
-            const todayStr = new Date().toISOString().slice(0, 10);
-            const assignedGroups = (DISPATCH_GROUPS || []).filter(g => {
+            const nowObj = new Date();
+            const todayStr = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
+            const dailyFee = getDailyFeeByLevel(l.currentLevel);
+
+            // 取得所有已確認派定給該領隊的團次（含過去與未來）
+            const allConfirmedGroups = (DISPATCH_GROUPS || []).filter(g => {
                 if (g.isCancelled) return false;
-                if (g.departureDate && g.departureDate < todayStr) return false;
                 const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
                 const confirmedArr = Array.isArray(g.leaderConfirmed) ? g.leaderConfirmed : [];
                 return leadersArr.some((slot, idx) => {
@@ -1742,14 +1917,72 @@
                     const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
                     return matched && isConf;
                 });
-            }).sort((a, b) => (a.departureDate || "").localeCompare(b.departureDate || ""));
+            }).sort((a, b) => (a.departureDate || "9999-12-31").localeCompare(b.departureDate || "9999-12-31"));
 
-            if (tripsBadge) tripsBadge.textContent = `${assignedGroups.length} 團`;
+            // 計算「前一個月／本月／後一個月」總計三個月出團數／天數／預計可領金額
+            const buckets = [-1, 0, 1].map(offset => {
+                const d = new Date(nowObj.getFullYear(), nowObj.getMonth() + offset, 1);
+                const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const tag = offset === -1 ? "上月" : offset === 0 ? "本月" : "下月";
+                return { ym, label: `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`, tag, tours: 0, days: 0, pay: 0 };
+            });
+            const bucketMap = new Map(buckets.map(b => [b.ym, b]));
+            let threeMonthTours = 0;
+            let threeMonthDays = 0;
+            let threeMonthPay = 0;
+
+            allConfirmedGroups.forEach(g => {
+                const ym = String(g.departureDate || "").trim().slice(0, 7);
+                const days = parseTourDaysCount(g);
+                const pay = days * dailyFee;
+                if (bucketMap.has(ym)) {
+                    const b = bucketMap.get(ym);
+                    b.tours += 1;
+                    b.days += days;
+                    b.pay += pay;
+                    threeMonthTours += 1;
+                    threeMonthDays += days;
+                    threeMonthPay += pay;
+                }
+            });
+
+            const rangeLbl = document.getElementById('leaderThreeMonthRangeLabel');
+            if (rangeLbl) rangeLbl.textContent = `${buckets[0].label} ～ ${buckets[2].label}（日費 NT$${dailyFee.toLocaleString()}）`;
+
+            const summaryGrid = document.getElementById('leaderThreeMonthSummaryGrid');
+            if (summaryGrid) {
+                summaryGrid.innerHTML = buckets.map(b => `
+                    <div class="p-2 rounded-lg border ${b.tag === '本月' ? 'bg-purple-50 border-purple-300' : 'bg-slate-50 border-slate-200'} space-y-0.5">
+                        <div class="text-[10px] font-bold text-slate-500">${b.label}（${b.tag}）</div>
+                        <div class="font-black text-slate-900 text-xs">${b.tours} 團 / ${b.days} 天</div>
+                        <div class="font-black text-amber-700 text-[11px]">預計 NT$ ${b.pay.toLocaleString()}</div>
+                    </div>
+                `).join('') + `
+                    <div class="p-2 rounded-lg border-2 border-amber-400 bg-amber-50/80 space-y-0.5">
+                        <div class="text-[10px] font-black text-amber-900">三個月合計</div>
+                        <div class="font-black text-slate-900 text-xs">${threeMonthTours} 團 / ${threeMonthDays} 天</div>
+                        <div class="font-black text-amber-800 text-xs">NT$ ${threeMonthPay.toLocaleString()}</div>
+                    </div>`;
+            }
+
+            const pastCount = allConfirmedGroups.filter(g => g.departureDate && g.departureDate < todayStr).length;
+            const toggleBtnLabel = document.getElementById('togglePastTripsBtnLabel');
+            if (toggleBtnLabel) {
+                toggleBtnLabel.textContent = hidePastLeaderTrips
+                    ? `👁️ 顯示已出過團次（已隱藏 ${pastCount} 團）`
+                    : `🙈 隱藏已出過團次（${pastCount} 團）`;
+            }
+
+            const displayedGroups = hidePastLeaderTrips
+                ? allConfirmedGroups.filter(g => !(g.departureDate && g.departureDate < todayStr))
+                : allConfirmedGroups;
+
+            if (tripsBadge) tripsBadge.textContent = `${displayedGroups.length} 團`;
             if (tripsContainer) {
-                if (assignedGroups.length === 0) {
-                    tripsContainer.innerHTML = `<div class="bg-white rounded-lg border border-purple-200/70 p-3 text-slate-400">目前調度後台尚未有已確認派定給您的待出發團體。</div>`;
+                if (displayedGroups.length === 0) {
+                    tripsContainer.innerHTML = `<div class="bg-white rounded-lg border border-purple-200/70 p-3 text-slate-400">${hidePastLeaderTrips && pastCount > 0 ? `目前無未出發團次（已隱藏 ${pastCount} 團已出過團次）。` : "目前調度後台尚未有指派給您的團體。"}</div>`;
                 } else {
-                    tripsContainer.innerHTML = assignedGroups.map(g => {
+                    tripsContainer.innerHTML = displayedGroups.map(g => {
                         const vList = (Array.isArray(g.vehicles) ? g.vehicles : []).filter(Boolean);
                         const vText = vList.length > 0 ? vList.join("、") : "車輛調度中";
                         const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
@@ -1760,13 +1993,18 @@
                             }
                         });
                         const slotLabel = mySlots.length > 0 ? `（${mySlots.join("、")}）` : "";
+                        const isPastTrip = Boolean(g.departureDate && g.departureDate < todayStr);
+                        const days = parseTourDaysCount(g);
+                        const estPay = days * dailyFee;
                         return `
-                        <div class="bg-white rounded-lg border border-purple-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                        <div class="bg-white rounded-lg border ${isPastTrip ? 'border-slate-200 opacity-75' : 'border-purple-200'} p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded bg-purple-700 text-white font-mono font-bold">${g.departureDate || "-"}</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded ${isPastTrip ? 'bg-slate-500' : 'bg-purple-700'} text-white font-mono font-bold">${g.departureDate || "-"}</span>
                                     <span class="font-mono font-bold text-slate-600">${g.groupCode || ""}</span>
                                     <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ 已確認派定${slotLabel}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">${days} 天・NT$${estPay.toLocaleString()}</span>
+                                    ${isPastTrip ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">已出過</span>` : ""}
                                 </div>
                                 <div class="font-black text-slate-900 mt-1">${g.tourName || ""}</div>
                             </div>
