@@ -621,6 +621,12 @@
                                     </div>
                                 </div>
 
+                                <!-- 警語提醒領隊 -->
+                                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11px] font-bold">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+                                    <span>提醒：此團備註到出發前都可能異動，以團控交團為主。</span>
+                                </div>
+
                                 <!-- 前一個月／本月／後一個月 總計三個月出團數／天數／預計可領金額 -->
                                 <div class="bg-white rounded-xl border border-purple-200 p-3 space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
@@ -1092,8 +1098,11 @@
 
         let LEADER_DATABASE = [];
         let DISPATCH_GROUPS = [];
+        let GANTT_PRODUCTS = [];
+        let PRODUCT_DATA_LIST = [];
         let fullDispatchDocData = null;
         let dispatchDocRef = null;
+        let mainBoardDocRef = null;
         let isCloudReady = false;
 
         document.addEventListener('keydown', function(e) {
@@ -1305,6 +1314,18 @@
                 const app = initializeApp(FIREBASE_CONFIG);
                 const db = getFirestore(app);
                 dispatchDocRef = doc(db, "horaz_product_department", "dispatch_board_v1");
+                mainBoardDocRef = doc(db, "horaz_product_department", "main_board_v1");
+
+                onSnapshot(mainBoardDocRef, (mbSnap) => {
+                    if (mbSnap.exists()) {
+                        const mbData = mbSnap.data() || {};
+                        GANTT_PRODUCTS = Array.isArray(mbData.products) ? mbData.products : [];
+                        const activeRole = sessionStorage.getItem('horaz_dash_role');
+                        if (activeRole === 'LEADER' && currentViewingLeaderRecord) {
+                            buildLeaderView(currentViewingLeaderRecord);
+                        }
+                    }
+                });
 
                 onSnapshot(dispatchDocRef, async (snap) => {
                     isCloudReady = true;
@@ -1316,6 +1337,7 @@
                         const rawLeaders = Array.isArray(d.leaderMaster) ? d.leaderMaster : [];
                         LEADER_DATABASE = rawLeaders.map(mapLeaderMasterRecord);
                         DISPATCH_GROUPS = Array.isArray(d.groups) ? d.groups : [];
+                        PRODUCT_DATA_LIST = Array.isArray(d.productData) ? d.productData : [];
 
                         const activeRole = sessionStorage.getItem('horaz_dash_role');
                         if (activeRole === 'ADMIN') {
@@ -1763,6 +1785,46 @@
         let hidePastLeaderTrips = true;
         let currentViewingLeaderRecord = null;
 
+        function resolveGroupControllerAndOfficialUrl(g) {
+            const groupCode = String(g?.groupCode || "").trim().toUpperCase();
+            const tourTypeCode = String(g?.tourType || "").trim().toUpperCase();
+            const isSSeries = groupCode.startsWith("S");
+            const ganttList = Array.isArray(GANTT_PRODUCTS) ? GANTT_PRODUCTS : [];
+            const pdList = Array.isArray(PRODUCT_DATA_LIST) ? PRODUCT_DATA_LIST : [];
+
+            let matchedGantt = null;
+            if (tourTypeCode) {
+                matchedGantt = ganttList.find(gp => String(gp?.motherCode || "").trim().toUpperCase() === tourTypeCode) ||
+                    [...ganttList]
+                        .filter(gp => gp?.motherCode)
+                        .sort((a, b) => String(b.motherCode).length - String(a.motherCode).length)
+                        .find(gp => tourTypeCode.startsWith(String(gp.motherCode).trim().toUpperCase())) || null;
+            }
+            if (!matchedGantt && groupCode) {
+                matchedGantt = [...ganttList]
+                    .filter(gp => gp?.motherCode)
+                    .sort((a, b) => String(b.motherCode).length - String(a.motherCode).length)
+                    .find(gp => groupCode.startsWith(String(gp.motherCode).trim().toUpperCase())) || null;
+            }
+
+            let matchedPd = null;
+            if (tourTypeCode) {
+                matchedPd = pdList.find(p => String(p?.code || "").trim().toUpperCase() === tourTypeCode) || null;
+            }
+            if (!matchedPd && groupCode) {
+                matchedPd = [...pdList]
+                    .filter(p => p?.code)
+                    .sort((a, b) => String(b.code).length - String(a.code).length)
+                    .find(p => groupCode.startsWith(String(p.code).trim().toUpperCase())) || null;
+            }
+
+            const controller = matchedGantt?.controller || matchedPd?.controller || g?.controller || "譚　珍";
+            const rawUrl = matchedGantt?.productUrl || matchedGantt?.officialUrl || matchedGantt?.url || matchedGantt?.websiteUrl || "";
+            const officialUrl = isSSeries ? String(rawUrl || "").trim() : "";
+
+            return { isSSeries, controller, officialUrl };
+        }
+
         function getDailyFeeByLevel(level) {
             const lvl = String(level || "C").toUpperCase();
             if (lvl === "S") return 4500;
@@ -1983,8 +2045,6 @@
                     tripsContainer.innerHTML = `<div class="bg-white rounded-lg border border-purple-200/70 p-3 text-slate-400">${hidePastLeaderTrips && pastCount > 0 ? `目前無未出發團次（已隱藏 ${pastCount} 團已出過團次）。` : "目前調度後台尚未有指派給您的團體。"}</div>`;
                 } else {
                     tripsContainer.innerHTML = displayedGroups.map(g => {
-                        const vList = (Array.isArray(g.vehicles) ? g.vehicles : []).filter(Boolean);
-                        const vText = vList.length > 0 ? vList.join("、") : "車輛調度中";
                         const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
                         const mySlots = [];
                         leadersArr.forEach((slot, idx) => {
@@ -1996,20 +2056,33 @@
                         const isPastTrip = Boolean(g.departureDate && g.departureDate < todayStr);
                         const days = parseTourDaysCount(g);
                         const estPay = days * dailyFee;
+                        const { isSSeries, controller, officialUrl } = resolveGroupControllerAndOfficialUrl(g);
+                        const staffNoteText = String(g.staffNote || "").trim();
+                        const staffNoteDisplay = staffNoteText || "尚無員工備註";
+                        const officialBtnHtml = (isSSeries && officialUrl)
+                            ? `<a href="${officialUrl}" target="_blank" rel="noopener"
+                                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black shadow-2xs transition">
+                                   <i class="fa-solid fa-globe"></i>
+                                   <span>查看官網行程</span>
+                               </a>`
+                            : "";
                         return `
-                        <div class="bg-white rounded-lg border ${isPastTrip ? 'border-slate-200 opacity-75' : 'border-purple-200'} p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-white rounded-lg border ${isPastTrip ? 'border-slate-200 opacity-75' : 'border-purple-200'} p-3.5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+                            <div class="space-y-1 min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded ${isPastTrip ? 'bg-slate-500' : 'bg-purple-700'} text-white font-mono font-bold">${g.departureDate || "-"}</span>
                                     <span class="font-mono font-bold text-slate-600">${g.groupCode || ""}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-black">團控：${controller}</span>
                                     <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ 已確認派定${slotLabel}</span>
                                     <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">${days} 天・NT$${estPay.toLocaleString()}</span>
                                     ${isPastTrip ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">已出過</span>` : ""}
                                 </div>
-                                <div class="font-black text-slate-900 mt-1">${g.tourName || ""}</div>
+                                <div class="font-black text-slate-900">${g.tourName || ""}</div>
+                                ${officialBtnHtml ? `<div class="pt-0.5">${officialBtnHtml}</div>` : ""}
                             </div>
-                            <div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg font-bold shrink-0">
-                                🚌 ${vText}
+                            <div class="text-[11px] ${staffNoteText ? 'text-slate-800 bg-amber-50/90 border-amber-300' : 'text-slate-400 bg-slate-50 border-slate-200'} border px-3 py-2 rounded-lg font-medium sm:max-w-[260px] break-words leading-relaxed shrink-0">
+                                <span class="font-black text-amber-900 block text-[10px] mb-0.5">📋 員工備註：</span>
+                                <span>${staffNoteDisplay}</span>
                             </div>
                         </div>`;
                     }).join('');
