@@ -2784,6 +2784,53 @@
                         const { isSSeries, controller, officialUrl } = resolveGroupControllerAndOfficialUrl(g);
                         const staffNoteText = String(g.staffNote || "").trim();
                         const staffNoteDisplay = staffNoteText || "尚無員工備註";
+                        const rolesArr = Array.isArray(g.leaderRoles) ? g.leaderRoles : [];
+                        const coLeaderItems = [];
+                        leadersArr.forEach((slotRaw, idx) => {
+                            const rawText = String(slotRaw || "").trim();
+                            const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
+                            if (!rawText || !isConf || rawText === "不派領" || rawText === "不派領隊") return;
+                            const isIntern = rolesArr[idx] === "INTERN";
+                            const roleTag = isIntern ? "實習領隊" : "帶團領隊";
+                            const baseName = rawText.replace(/[（(].*$/, "").trim();
+                            const matchedRec = LEADER_DATABASE.find(rec =>
+                                (rec.name && rec.name === baseName) ||
+                                (rec.nickname && rec.nickname === baseName) ||
+                                (rec.name && baseName.includes(rec.name))
+                            );
+                            const displayName = matchedRec
+                                ? (matchedRec.nickname ? `${matchedRec.name}（${matchedRec.nickname}）` : matchedRec.name)
+                                : baseName;
+                            const phoneMatch = rawText.match(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/);
+                            const displayPhone = (matchedRec && matchedRec.phone) || (phoneMatch ? phoneMatch[0] : "");
+                            const isMe = String(baseName).replace(/[\s　]/g, "").includes(cleanLeaderName);
+                            coLeaderItems.push({
+                                slotNum: idx + 1,
+                                roleTag,
+                                isIntern,
+                                displayName,
+                                displayPhone,
+                                isMe
+                            });
+                        });
+
+                        const coLeadersHtml = coLeaderItems.length > 1
+                            ? `<div class="mt-1.5 p-2 rounded-lg bg-purple-50/80 border border-purple-200/80 text-[11px] space-y-1">
+                                   <div class="font-black text-purple-950 flex items-center gap-1">
+                                       <i class="fa-solid fa-users text-purple-600"></i>
+                                       <span>同團領隊配置（共 ${coLeaderItems.length} 位）：</span>
+                                   </div>
+                                   <div class="flex flex-wrap gap-1.5">
+                                       ${coLeaderItems.map(item => `
+                                           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${item.isMe ? 'bg-purple-700 text-white border-purple-800 font-black' : (item.isIntern ? 'bg-teal-50 text-teal-900 border-teal-300 font-bold' : 'bg-white text-slate-800 border-slate-300 font-bold')}">
+                                               <span>第 ${item.slotNum} 車｜${item.roleTag}：${item.displayName}${item.isMe ? '（本人）' : ''}</span>
+                                               ${item.displayPhone ? `<span class="font-mono ${item.isMe ? 'text-purple-100' : 'text-slate-600'}">📞 ${item.displayPhone}</span>` : ''}
+                                           </span>
+                                       `).join('')}
+                                   </div>
+                               </div>`
+                            : "";
+
                         const officialBtnHtml = (isSSeries && officialUrl)
                             ? `<a href="${officialUrl}" target="_blank" rel="noopener"
                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black shadow-2xs transition">
@@ -2803,6 +2850,7 @@
                                     ${isPastTrip ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">已出過</span>` : ""}
                                 </div>
                                 <div class="font-black text-slate-900">${g.tourName || ""}</div>
+                                ${coLeadersHtml}
                                 ${officialBtnHtml ? `<div class="pt-0.5">${officialBtnHtml}</div>` : ""}
                             </div>
                             <div class="text-[11px] ${staffNoteText ? 'text-slate-800 bg-amber-50/90 border-amber-300' : 'text-slate-400 bg-slate-50 border-slate-200'} border px-3 py-2 rounded-lg font-medium sm:max-w-[260px] break-words leading-relaxed shrink-0">
