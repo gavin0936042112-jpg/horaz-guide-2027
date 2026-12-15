@@ -2595,12 +2595,48 @@
             grid.innerHTML = cells.join("");
         }
 
+        function getConfirmedCoLeadersForGroup(groupObj, cleanMyName) {
+            const leadersArr = Array.isArray(groupObj?.leaders) ? groupObj.leaders : [];
+            const confirmedArr = Array.isArray(groupObj?.leaderConfirmed) ? groupObj.leaderConfirmed : [];
+            const rolesArr = Array.isArray(groupObj?.leaderRoles) ? groupObj.leaderRoles : [];
+            const items = [];
+            leadersArr.forEach((slotRaw, idx) => {
+                const rawText = String(slotRaw || "").trim();
+                const isConf = confirmedArr[idx] === true || confirmedArr[idx] === undefined;
+                if (!rawText || !isConf || rawText === "不派領" || rawText === "不派領隊") return;
+                const isIntern = rolesArr[idx] === "INTERN";
+                const roleTag = isIntern ? "實習領隊" : "帶團領隊";
+                const baseName = rawText.replace(/[（(].*$/, "").trim();
+                const matchedRec = LEADER_DATABASE.find(rec =>
+                    (rec.name && rec.name === baseName) ||
+                    (rec.nickname && rec.nickname === baseName) ||
+                    (rec.name && baseName.includes(rec.name))
+                );
+                const displayName = matchedRec
+                    ? (matchedRec.nickname ? `${matchedRec.name}（${matchedRec.nickname}）` : matchedRec.name)
+                    : baseName;
+                const phoneMatch = rawText.match(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/);
+                const displayPhone = (matchedRec && matchedRec.phone) || (phoneMatch ? phoneMatch[0] : "");
+                const isMe = String(baseName).replace(/[\s\u3000]/g, "").includes(cleanMyName);
+                items.push({
+                    slotNum: idx + 1,
+                    roleTag,
+                    isIntern,
+                    displayName,
+                    displayPhone,
+                    isMe
+                });
+            });
+            return items;
+        }
+
         window.handleLeaderCalendarDateClick = async function(ymd) {
             const l = currentViewingLeaderRecord;
             if (!l) return;
 
             const { confirmed, inquiries } = getLeaderDayTripEvents(l, ymd);
             const noticeEl = document.getElementById("leaderCalLockNotice");
+            const cleanMyName = String(l.name || "").replace(/[\s\u3000]/g, "");
 
             const fMapClick = (fullDispatchDocData && typeof fullDispatchDocData.leaderForeignTourDates === "object")
                 ? fullDispatchDocData.leaderForeignTourDates
@@ -2611,12 +2647,43 @@
 
             if (confirmed.length > 0 || inquiries.length > 0 || hasForeignLock) {
                 const stateLabel = confirmed.length > 0 ? "已同意派團" : (inquiries.length > 0 ? "徵詢中" : "國外團（已鎖定）");
-                const msg = `🔒 ${ymd} 目前狀態為「${stateLabel}」，已鎖定不可自行異動；如需調整請聯繫負責團控。`;
+                const baseMsg = `🔒 ${ymd} 目前狀態為「${stateLabel}」，已鎖定不可自行異動；如需調整請聯繫負責團控。`;
+                const dayGroups = [...confirmed, ...inquiries];
+                const coLinesText = [];
+                const coBlocksHtml = [];
+
+                dayGroups.forEach(g => {
+                    const coItems = getConfirmedCoLeadersForGroup(g, cleanMyName);
+                    if (coItems.length > 1) {
+                        const lineStr = coItems.map(it =>
+                            `第 ${it.slotNum} 車｜${it.roleTag}：${it.displayName}${it.isMe ? "（本人）" : ""}${it.displayPhone ? `（📞 ${it.displayPhone}）` : ""}`
+                        ).join("、");
+                        coLinesText.push(`【${g.groupCode || ""} ${g.tourName || ""}】同團領隊配置（共 ${coItems.length} 位）：${lineStr}`);
+
+                        const chipsHtml = coItems.map(it => `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${it.isMe ? 'bg-purple-700 text-white border-purple-800 font-black' : (it.isIntern ? 'bg-teal-50 text-teal-900 border-teal-300 font-bold' : 'bg-white text-slate-800 border-slate-300 font-bold')}">
+                                <span>第 ${it.slotNum} 車｜${it.roleTag}：${it.displayName}${it.isMe ? '（本人）' : ''}</span>
+                                ${it.displayPhone ? `<span class="font-mono ${it.isMe ? 'text-purple-100' : 'text-slate-600'}">📞 ${it.displayPhone}</span>` : ''}
+                            </span>
+                        `).join("");
+
+                        coBlocksHtml.push(`
+                            <div class="mt-2 pt-2 border-t border-rose-200/80 space-y-1 text-slate-800 font-normal">
+                                <div class="font-black text-purple-950 flex items-center gap-1">
+                                    <i class="fa-solid fa-users text-purple-600"></i>
+                                    <span>${g.groupCode || ""} ${g.tourName || ""}・同團領隊配置（共 ${coItems.length} 位）：</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                            </div>
+                        `);
+                    }
+                });
+
                 if (noticeEl) {
                     noticeEl.className = "p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-[11px] font-black text-rose-800";
-                    noticeEl.textContent = msg;
+                    noticeEl.innerHTML = `<div>${baseMsg}</div>${coBlocksHtml.join("")}`;
                 }
-                alert(msg);
+                alert(coLinesText.length > 0 ? `${baseMsg}\n\n${coLinesText.join("\n")}` : baseMsg);
                 return;
             }
 
@@ -2770,6 +2837,7 @@
                 } else {
                     tripsContainer.innerHTML = displayedGroups.map(g => {
                         const leadersArr = Array.isArray(g.leaders) ? g.leaders : [];
+                        const confirmedArr = Array.isArray(g.leaderConfirmed) ? g.leaderConfirmed : [];
                         const mySlots = [];
                         leadersArr.forEach((slot, idx) => {
                             if (String(slot || "").replace(/[\s\u3000]/g, "").includes(cleanLeaderName)) {
@@ -2803,7 +2871,7 @@
                                 : baseName;
                             const phoneMatch = rawText.match(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/);
                             const displayPhone = (matchedRec && matchedRec.phone) || (phoneMatch ? phoneMatch[0] : "");
-                            const isMe = String(baseName).replace(/[\s　]/g, "").includes(cleanLeaderName);
+                            const isMe = String(baseName).replace(/[\s\u3000]/g, "").includes(cleanLeaderName);
                             coLeaderItems.push({
                                 slotNum: idx + 1,
                                 roleTag,
