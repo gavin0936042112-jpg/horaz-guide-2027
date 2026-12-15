@@ -1281,6 +1281,62 @@
         </div>
     </div>
 
+    <!-- 領隊身分證登入最新公告彈窗（強制勾選已詳閱方可關閉） -->
+    <div id="leaderAnnouncementModal" style="display: none;" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden my-6 text-xs">
+            <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-base font-black shadow">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </span>
+                    <div>
+                        <div class="text-[10px] font-bold text-amber-300 tracking-wider uppercase">HORAZ LEADER ANNOUNCEMENT</div>
+                        <h3 id="leaderAnnouncementTitle" class="text-base sm:text-lg font-black text-white">最新公告</h3>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-black shrink-0">
+                    必讀公告
+                </span>
+            </div>
+
+            <div class="p-6 space-y-4 max-h-[72vh] overflow-y-auto">
+                <div id="leaderAnnouncementMeta" class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 border-b border-slate-100 pb-2.5">
+                    <span id="leaderAnnouncementDate" class="font-mono font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">公告日期：2027 年度</span>
+                    <span id="leaderAnnouncementAuthor" class="font-semibold text-slate-600">發佈單位：何時旅遊 國內產品部</span>
+                </div>
+
+                <div id="leaderAnnouncementBody" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
+
+                <!-- 管理者可於彈窗內直接編輯公告並同步雲端 -->
+                <div id="leaderAnnouncementEditorBox" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
+                    <div class="text-[11px] font-black text-indigo-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>管理者即時編輯公告（儲存後同步至雲端）</span>
+                    </div>
+                    <input type="text" id="annEditTitleInput" placeholder="公告標題" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs">
+                    <input type="text" id="annEditDateInput" placeholder="公告日期（例如：2026/12/15）" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs">
+                    <textarea id="annEditBodyInput" rows="5" placeholder="輸入公告內容..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs leading-relaxed"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="saveLeaderAnnouncementToCloud()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow transition">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>儲存公告
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-amber-50/70 border-t border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer select-none">
+                    <input type="checkbox" id="annAcknowledgeCheckbox" onchange="onToggleAnnouncementAcknowledge()" class="w-4 h-4 rounded border-slate-400 text-sky-600 focus:ring-sky-500">
+                    <span>我已完整閱讀並瞭解上述最新公告內容</span>
+                </label>
+                <button type="button" id="annConfirmCloseBtn" disabled onclick="closeLeaderAnnouncementModal()"
+                        class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-black text-xs shadow-none transition shrink-0">
+                    請先勾選已詳閱
+                </button>
+            </div>
+        </div>
+    </div>
+
     <footer class="bg-slate-900 text-slate-400 py-10 mt-20 border-t border-slate-800 text-center text-xs no-print">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
             <p class="font-semibold text-slate-300 tracking-wider">何時旅遊 HORAZ SERVICE CO., LTD. • 國內線產品部</p>
@@ -1809,6 +1865,7 @@
                         fullDispatchDocData = d;
                         const rawLeaders = Array.isArray(d.leaderMaster) ? d.leaderMaster : [];
                         LEADER_DATABASE = rawLeaders.map(mapLeaderMasterRecord);
+                        if (d.leaderAnnouncement && typeof d.leaderAnnouncement === 'object') { LEADER_ANNOUNCEMENT = { ...DEFAULT_LEADER_ANNOUNCEMENT, ...d.leaderAnnouncement, items: normalizeAnnouncementItems(d.leaderAnnouncement) }; }
                         DISPATCH_GROUPS = Array.isArray(d.groups) ? d.groups : [];
                         PRODUCT_DATA_LIST = Array.isArray(d.productData) ? d.productData : [];
                         checkLeaderSelfServiceUrlParams();
@@ -2110,6 +2167,7 @@
                 errorMsg.classList.add('hidden');
                 inputField.value = '';
                 renderDashboardState();
+                openLeaderAnnouncementModal(false);
                 return;
             }
 
@@ -3102,7 +3160,198 @@
             }
         }
 
-        initModalCheckboxes();
+                const DEFAULT_LEADER_ANNOUNCEMENTS = [
+            {
+                id: "ANN_1",
+                title: "第一則：2027 領隊薪酬級別與寄鋪規範公告",
+                date: "2026/12/15",
+                author: "何時旅遊 國內產品部",
+                body: "1. 2027 年度起適用新領隊日費（S級 4,500、A級 4,000、B級 3,500、C級 3,200／日），請留意各級別半年效期與複審規定。\n2. 出團前一日寄鋪由領隊於確認交團時間與出發地點後自行預訂且不再另行補助，出團期間住宿則仍由何時旅行社處理。"
+            },
+            {
+                id: "ANN_2",
+                title: "第二則：同團領隊配置顯示與個人行事曆鎖定說明",
+                date: "2026/12/15",
+                author: "何時旅遊 國內產品部",
+                body: "1. 雙車或含實習領隊團次，已確認派定的同團領隊（車次、角色、姓名／綽號、電話）將於團次卡片與行事曆點擊提示中同步顯示。\n2. 個人派團行事曆畫 X 標記可即時同步至調度後台，已有徵詢或已同意之日期將自動鎖定，異動請洽團控。"
+            }
+        ];
+
+        const DEFAULT_LEADER_ANNOUNCEMENT = {
+            title: "2027 領隊分級制度與帶團作業最新公告",
+            date: "2026/12/15",
+            author: "何時旅遊 國內產品部",
+            items: DEFAULT_LEADER_ANNOUNCEMENTS
+        };
+
+        let LEADER_ANNOUNCEMENT = {
+            ...DEFAULT_LEADER_ANNOUNCEMENT,
+            items: DEFAULT_LEADER_ANNOUNCEMENTS.map(x => ({ ...x }))
+        };
+        let isAnnModalOpenForCurrentSession = false;
+
+        function normalizeAnnouncementItems(rawAnn) {
+            if (rawAnn && Array.isArray(rawAnn.items) && rawAnn.items.length > 0) {
+                return rawAnn.items.map((it, idx) => ({
+                    id: it.id || `ANN_${idx + 1}`,
+                    title: String(it.title || `第 ${idx + 1} 則公告`).trim(),
+                    date: String(it.date || rawAnn.date || "2026/12/15").trim(),
+                    author: String(it.author || rawAnn.author || "何時旅遊 國內產品部").trim(),
+                    body: String(it.body || "").trim()
+                })).filter(it => it.title || it.body);
+            }
+            if (rawAnn && String(rawAnn.body || "").trim()) {
+                return [{
+                    id: "ANN_1",
+                    title: String(rawAnn.title || "第一則：最新公告").trim(),
+                    date: String(rawAnn.date || "2026/12/15").trim(),
+                    author: String(rawAnn.author || "何時旅遊 國內產品部").trim(),
+                    body: String(rawAnn.body || "").trim()
+                }];
+            }
+            return DEFAULT_LEADER_ANNOUNCEMENTS.map(x => ({ ...x }));
+        }
+
+        function getAnnouncementVersionKey() {
+            const items = normalizeAnnouncementItems(LEADER_ANNOUNCEMENT);
+            const sig = items.map(it => `${it.title}|${it.date}|${it.body}`).join("||");
+            return `${LEADER_ANNOUNCEMENT.title || ""}__${LEADER_ANNOUNCEMENT.date || ""}__${sig.length}`;
+        }
+
+        function renderAnnouncementModalContent() {
+            const ann = LEADER_ANNOUNCEMENT || DEFAULT_LEADER_ANNOUNCEMENT;
+            const items = normalizeAnnouncementItems(ann);
+            const titleEl = document.getElementById("leaderAnnouncementTitle");
+            const dateEl = document.getElementById("leaderAnnouncementDate");
+            const authorEl = document.getElementById("leaderAnnouncementAuthor");
+            const bodyEl = document.getElementById("leaderAnnouncementBody");
+            const editorBox = document.getElementById("leaderAnnouncementEditorBox");
+
+            const latestDate = items[0]?.date || ann.date || DEFAULT_LEADER_ANNOUNCEMENT.date;
+            if (titleEl) titleEl.textContent = ann.title || DEFAULT_LEADER_ANNOUNCEMENT.title;
+            if (dateEl) dateEl.textContent = `最新公告日期：${latestDate}（共 ${items.length} 則）`;
+            if (authorEl) authorEl.textContent = `發佈單位：${ann.author || DEFAULT_LEADER_ANNOUNCEMENT.author}`;
+
+            if (bodyEl) {
+                bodyEl.innerHTML = items.map((it, idx) => `
+                    <div class="rounded-xl border ${idx === 0 ? "border-amber-300 bg-amber-50/50" : "border-slate-200 bg-slate-50/70"} p-4 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black text-slate-900 text-xs sm:text-sm">${escapeAnnHtml(it.title || `第 ${idx + 1} 則公告`)}</span>
+                            <span class="font-mono text-[11px] font-bold text-slate-500">${escapeAnnHtml(it.date || "")}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeAnnHtml(it.body || "")}</div>
+                    </div>
+                `).join("");
+            }
+
+            const isAdmin = sessionStorage.getItem("horaz_dash_role") === "ADMIN";
+            if (editorBox) {
+                if (isAdmin) {
+                    editorBox.classList.remove("hidden");
+                    const tInp = document.getElementById("annEditTitleInput");
+                    const dInp = document.getElementById("annEditDateInput");
+                    const bInp = document.getElementById("annEditBodyInput");
+                    if (tInp) tInp.value = ann.title || DEFAULT_LEADER_ANNOUNCEMENT.title;
+                    if (dInp) dInp.value = latestDate;
+                    if (bInp) bInp.value = items.map(it => `【${it.title}】（${it.date}）\n${it.body}`).join("\n\n---\n\n");
+                } else {
+                    editorBox.classList.add("hidden");
+                }
+            }
+        }
+
+        function escapeAnnHtml(s) {
+            return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        window.onToggleAnnouncementAcknowledge = function() {
+            const cb = document.getElementById("annAcknowledgeCheckbox");
+            const btn = document.getElementById("annConfirmCloseBtn");
+            if (!cb || !btn) return;
+            if (cb.checked) {
+                btn.disabled = false;
+                btn.className = "px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white cursor-pointer font-black text-xs shadow transition shrink-0";
+                btn.textContent = "確認關閉，進入系統";
+            } else {
+                btn.disabled = true;
+                btn.className = "px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-black text-xs shadow-none transition shrink-0";
+                btn.textContent = "請先勾選已詳閱";
+            }
+        };
+
+        window.openLeaderAnnouncementModal = function(forceOpen = false) {
+            const modal = document.getElementById("leaderAnnouncementModal");
+            if (!modal) return;
+            const annKey = getAnnouncementVersionKey();
+            const dismissedKey = sessionStorage.getItem("horaz_ann_dismissed_key");
+            if (!forceOpen && dismissedKey && dismissedKey === annKey) return;
+            if (!forceOpen && isAnnModalOpenForCurrentSession) return;
+
+            const cb = document.getElementById("annAcknowledgeCheckbox");
+            if (cb) cb.checked = false;
+            onToggleAnnouncementAcknowledge();
+            renderAnnouncementModalContent();
+            modal.style.display = "flex";
+            isAnnModalOpenForCurrentSession = true;
+        };
+
+        window.closeLeaderAnnouncementModal = function() {
+            const cb = document.getElementById("annAcknowledgeCheckbox");
+            if (!cb || !cb.checked) {
+                alert("請先勾選「我已完整閱讀並瞭解上述最新公告內容」後再關閉視窗。");
+                return;
+            }
+            const annKey = getAnnouncementVersionKey();
+            sessionStorage.setItem("horaz_ann_dismissed_key", annKey);
+            const modal = document.getElementById("leaderAnnouncementModal");
+            if (modal) modal.style.display = "none";
+        };
+
+        window.saveLeaderAnnouncementToCloud = async function() {
+            const title = (document.getElementById("annEditTitleInput")?.value || "").trim() || DEFAULT_LEADER_ANNOUNCEMENT.title;
+            const date = (document.getElementById("annEditDateInput")?.value || "").trim() || DEFAULT_LEADER_ANNOUNCEMENT.date;
+            const rawMulti = (document.getElementById("annEditBodyInput")?.value || "").trim();
+            if (!rawMulti) {
+                alert("請填寫公告內容。");
+                return;
+            }
+            const parts = rawMulti.split(/\n\s*---\s*\n/).map(s => s.trim()).filter(Boolean);
+            const nextItems = parts.map((blk, i) => {
+                const m = blk.match(/^【([^】]+)】(?:（([^）]+)）)?\s*\n?([\s\S]*)$/);
+                if (m) {
+                    return { id: `ANN_${i + 1}`, title: m[1].trim(), date: (m[2] || date).trim(), author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: (m[3] || "").trim() };
+                }
+                return { id: `ANN_${i + 1}`, title: `第 ${i + 1} 則公告`, date, author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: blk };
+            });
+            const nextAnn = {
+                title,
+                date,
+                author: DEFAULT_LEADER_ANNOUNCEMENT.author,
+                body: nextItems[0]?.body || "",
+                items: nextItems
+            };
+            LEADER_ANNOUNCEMENT = nextAnn;
+            if (isCloudReady && dispatchDocRef) {
+                try {
+                    const snap = await getDoc(dispatchDocRef);
+                    const docData = snap.exists() ? snap.data() : (fullDispatchDocData || {});
+                    await setDoc(dispatchDocRef, {
+                        ...docData,
+                        leaderAnnouncement: nextAnn,
+                        updatedAt: new Date().toISOString()
+                    });
+                    renderAnnouncementModalContent();
+                    alert("已儲存最新公告並同步至雲端！");
+                } catch (err) {
+                    console.error("Save announcement failed:", err);
+                    alert("儲存公告時發生網路異常，請稍後再試。");
+                }
+            } else {
+                renderAnnouncementModalContent();
+            }
+        };
+
+initModalCheckboxes();
         initFirebaseLeaderSync();
     </script>
 </body>
