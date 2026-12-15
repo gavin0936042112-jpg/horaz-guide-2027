@@ -1865,7 +1865,7 @@
                         fullDispatchDocData = d;
                         const rawLeaders = Array.isArray(d.leaderMaster) ? d.leaderMaster : [];
                         LEADER_DATABASE = rawLeaders.map(mapLeaderMasterRecord);
-                        if (d.leaderAnnouncement && typeof d.leaderAnnouncement === 'object') { LEADER_ANNOUNCEMENT = { ...DEFAULT_LEADER_ANNOUNCEMENT, ...d.leaderAnnouncement, items: normalizeAnnouncementItems(d.leaderAnnouncement) }; }
+                        if (d.leaderAnnouncement && typeof d.leaderAnnouncement === 'object') { LEADER_ANNOUNCEMENT = { ...DEFAULT_LEADER_ANNOUNCEMENT, ...d.leaderAnnouncement, items: normalizeAnnouncementItems(d.leaderAnnouncement) }; if (document.getElementById('leaderAnnouncementModal')?.style.display === 'flex') { renderAnnouncementModalContent(); } }
                         DISPATCH_GROUPS = Array.isArray(d.groups) ? d.groups : [];
                         PRODUCT_DATA_LIST = Array.isArray(d.productData) ? d.productData : [];
                         checkLeaderSelfServiceUrlParams();
@@ -3163,17 +3163,9 @@
                 const DEFAULT_LEADER_ANNOUNCEMENTS = [
             {
                 id: "ANN_1",
-                title: "第一則：2027 領隊薪酬級別與寄鋪規範公告",
                 date: "2026/12/15",
                 author: "何時旅遊 國內產品部",
                 body: "1. 2027 年度起適用新領隊日費（S級 4,500、A級 4,000、B級 3,500、C級 3,200／日），請留意各級別半年效期與複審規定。\n2. 出團前一日寄鋪由領隊於確認交團時間與出發地點後自行預訂且不再另行補助，出團期間住宿則仍由何時旅行社處理。"
-            },
-            {
-                id: "ANN_2",
-                title: "第二則：同團領隊配置顯示與個人行事曆鎖定說明",
-                date: "2026/12/15",
-                author: "何時旅遊 國內產品部",
-                body: "1. 雙車或含實習領隊團次，已確認派定的同團領隊（車次、角色、姓名／綽號、電話）將於團次卡片與行事曆點擊提示中同步顯示。\n2. 個人派團行事曆畫 X 標記可即時同步至調度後台，已有徵詢或已同意之日期將自動鎖定，異動請洽團控。"
             }
         ];
 
@@ -3188,34 +3180,30 @@
             ...DEFAULT_LEADER_ANNOUNCEMENT,
             items: DEFAULT_LEADER_ANNOUNCEMENTS.map(x => ({ ...x }))
         };
-        let isAnnModalOpenForCurrentSession = false;
+
+        function getChineseOrdinal(idx) {
+            const nums = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+            return idx < nums.length ? `第 ${nums[idx]} 則` : `第 ${idx + 1} 則`;
+        }
 
         function normalizeAnnouncementItems(rawAnn) {
             if (rawAnn && Array.isArray(rawAnn.items) && rawAnn.items.length > 0) {
                 return rawAnn.items.map((it, idx) => ({
                     id: it.id || `ANN_${idx + 1}`,
-                    title: String(it.title || `第 ${idx + 1} 則公告`).trim(),
                     date: String(it.date || rawAnn.date || "2026/12/15").trim(),
                     author: String(it.author || rawAnn.author || "何時旅遊 國內產品部").trim(),
                     body: String(it.body || "").trim()
-                })).filter(it => it.title || it.body);
+                })).filter(it => it.body);
             }
             if (rawAnn && String(rawAnn.body || "").trim()) {
                 return [{
                     id: "ANN_1",
-                    title: String(rawAnn.title || "第一則：最新公告").trim(),
                     date: String(rawAnn.date || "2026/12/15").trim(),
                     author: String(rawAnn.author || "何時旅遊 國內產品部").trim(),
                     body: String(rawAnn.body || "").trim()
                 }];
             }
             return DEFAULT_LEADER_ANNOUNCEMENTS.map(x => ({ ...x }));
-        }
-
-        function getAnnouncementVersionKey() {
-            const items = normalizeAnnouncementItems(LEADER_ANNOUNCEMENT);
-            const sig = items.map(it => `${it.title}|${it.date}|${it.body}`).join("||");
-            return `${LEADER_ANNOUNCEMENT.title || ""}__${LEADER_ANNOUNCEMENT.date || ""}__${sig.length}`;
         }
 
         function renderAnnouncementModalContent() {
@@ -3227,21 +3215,25 @@
             const bodyEl = document.getElementById("leaderAnnouncementBody");
             const editorBox = document.getElementById("leaderAnnouncementEditorBox");
 
-            const latestDate = items[0]?.date || ann.date || DEFAULT_LEADER_ANNOUNCEMENT.date;
+            const latestDate = items[items.length - 1]?.date || ann.date || DEFAULT_LEADER_ANNOUNCEMENT.date;
             if (titleEl) titleEl.textContent = ann.title || DEFAULT_LEADER_ANNOUNCEMENT.title;
-            if (dateEl) dateEl.textContent = `最新公告日期：${latestDate}（共 ${items.length} 則）`;
+            if (dateEl) dateEl.textContent = `最新發佈日期：${latestDate}（共 ${items.length} 則歷史與最新公告）`;
             if (authorEl) authorEl.textContent = `發佈單位：${ann.author || DEFAULT_LEADER_ANNOUNCEMENT.author}`;
 
             if (bodyEl) {
-                bodyEl.innerHTML = items.map((it, idx) => `
-                    <div class="rounded-xl border ${idx === 0 ? "border-amber-300 bg-amber-50/50" : "border-slate-200 bg-slate-50/70"} p-4 space-y-1.5">
+                bodyEl.innerHTML = items.map((it, idx) => {
+                    const isLatest = idx === items.length - 1;
+                    return `
+                    <div class="rounded-xl border ${isLatest ? "border-amber-300 bg-amber-50/50" : "border-slate-200 bg-slate-50/70"} p-4 space-y-1.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-black text-slate-900 text-xs sm:text-sm">${escapeAnnHtml(it.title || `第 ${idx + 1} 則公告`)}</span>
+                            <span class="px-2 py-0.5 rounded-md ${isLatest ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-white"} font-black text-[11px]">
+                                ${getChineseOrdinal(idx)}
+                            </span>
                             <span class="font-mono text-[11px] font-bold text-slate-500">${escapeAnnHtml(it.date || "")}</span>
                         </div>
                         <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeAnnHtml(it.body || "")}</div>
-                    </div>
-                `).join("");
+                    </div>`;
+                }).join("");
             }
 
             const isAdmin = sessionStorage.getItem("horaz_dash_role") === "ADMIN";
@@ -3253,7 +3245,7 @@
                     const bInp = document.getElementById("annEditBodyInput");
                     if (tInp) tInp.value = ann.title || DEFAULT_LEADER_ANNOUNCEMENT.title;
                     if (dInp) dInp.value = latestDate;
-                    if (bInp) bInp.value = items.map(it => `【${it.title}】（${it.date}）\n${it.body}`).join("\n\n---\n\n");
+                    if (bInp) bInp.value = items.map(it => `（${it.date}）\n${it.body}`).join("\n\n---\n\n");
                 } else {
                     editorBox.classList.add("hidden");
                 }
@@ -3282,17 +3274,11 @@
         window.openLeaderAnnouncementModal = function(forceOpen = false) {
             const modal = document.getElementById("leaderAnnouncementModal");
             if (!modal) return;
-            const annKey = getAnnouncementVersionKey();
-            const dismissedKey = sessionStorage.getItem("horaz_ann_dismissed_key");
-            if (!forceOpen && dismissedKey && dismissedKey === annKey) return;
-            if (!forceOpen && isAnnModalOpenForCurrentSession) return;
-
             const cb = document.getElementById("annAcknowledgeCheckbox");
             if (cb) cb.checked = false;
             onToggleAnnouncementAcknowledge();
             renderAnnouncementModalContent();
             modal.style.display = "flex";
-            isAnnModalOpenForCurrentSession = true;
         };
 
         window.closeLeaderAnnouncementModal = function() {
@@ -3301,8 +3287,6 @@
                 alert("請先勾選「我已完整閱讀並瞭解上述最新公告內容」後再關閉視窗。");
                 return;
             }
-            const annKey = getAnnouncementVersionKey();
-            sessionStorage.setItem("horaz_ann_dismissed_key", annKey);
             const modal = document.getElementById("leaderAnnouncementModal");
             if (modal) modal.style.display = "none";
         };
@@ -3317,15 +3301,15 @@
             }
             const parts = rawMulti.split(/\n\s*---\s*\n/).map(s => s.trim()).filter(Boolean);
             const nextItems = parts.map((blk, i) => {
-                const m = blk.match(/^【([^】]+)】(?:（([^）]+)）)?\s*\n?([\s\S]*)$/);
+                const m = blk.match(/^（([^）]+)）\s*\n?([\s\S]*)$/);
                 if (m) {
-                    return { id: `ANN_${i + 1}`, title: m[1].trim(), date: (m[2] || date).trim(), author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: (m[3] || "").trim() };
+                    return { id: `ANN_${i + 1}`, date: (m[1] || date).trim(), author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: (m[2] || "").trim() };
                 }
-                return { id: `ANN_${i + 1}`, title: `第 ${i + 1} 則公告`, date, author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: blk };
+                return { id: `ANN_${i + 1}`, date, author: DEFAULT_LEADER_ANNOUNCEMENT.author, body: blk };
             });
             const nextAnn = {
                 title,
-                date,
+                date: nextItems[nextItems.length - 1]?.date || date,
                 author: DEFAULT_LEADER_ANNOUNCEMENT.author,
                 body: nextItems[0]?.body || "",
                 items: nextItems
